@@ -7,6 +7,7 @@ import 'package:soccer/presentation/common/widgets/app_design.dart';
 import 'package:soccer/presentation/common/widgets/base_screen.dart';
 import 'package:soccer/presentation/screens/bookings/ui/my_bookings_screen.dart';
 import 'package:soccer/presentation/screens/owner/ui/owner_screen.dart';
+import 'package:soccer/presentation/screens/soft_otp/ui/soft_otp_dialog.dart';
 import 'package:soccer/presentation/screens/venues/ui/venues_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -120,6 +121,17 @@ class _ProfileScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        AppButton.outlined(
+          label: 'Kiểm tra Soft OTP',
+          icon: const Icon(Icons.password),
+          isExpanded: true,
+          onPressed: () => showSoftOtpDialog(
+            context: context,
+            purpose: 'TEST',
+            title: 'Kiểm tra Soft OTP',
+          ),
+        ),
+        const SizedBox(height: 12),
         AppButton.primary(
           label: 'Đăng xuất',
           icon: const Icon(Icons.logout),

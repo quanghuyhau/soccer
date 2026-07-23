@@ -7,6 +7,7 @@ File này là bản đồ kiến trúc của app. Trước khi sửa hoặc thê
 - App Flutter dùng `flutter_bloc` cho state.
 - DI dùng `get_it + injectable`.
 - API dùng `dio`.
+- Soft OTP đúng nghĩa: app kích hoạt thiết bị một lần để nhận `secret`, lưu trong secure storage, sau đó tự sinh OTP cho từng giao dịch bằng HMAC-SHA256.
 - Log API dùng logger nội bộ + `curl_logger_dio_interceptor`.
 - Kiến trúc chính: `data -> domain -> presentation`.
 - Không dùng Riverpod trong base hiện tại.
@@ -814,6 +815,35 @@ domain/use_cases/login_use_case.dart
 data/data_source/services/auth_data_source.dart
 ```
 
+### Muốn sửa Soft OTP
+
+```text
+presentation/screens/soft_otp/
+utilities/utils/soft_otp_generator.dart
+data/data_source/services/soft_otp_secret_storage.dart
+domain/use_cases/soft_otp_use_case.dart
+domain/repositories/soft_otp_repository.dart
+data/repositories/soft_otp_repository_impl.dart
+data/data_source/services/soft_otp_data_source.dart
+data/models/request/soft_otp_requests.dart
+data/models/response/soft_otp_response.dart
+```
+
+Luồng Soft OTP:
+
+```text
+POST /api/soft-otp/activate
+  -> backend sinh secret theo user + deviceId
+  -> app nhận secret một lần và lưu bằng FlutterSecureStorage
+
+Owner xác nhận booking
+  -> bookingId là transactionId
+  -> app sinh otp = HMAC_SHA256(secret, purpose|transactionId|timeWindow)
+  -> app gửi otpDeviceId + otpCode + otpPurpose khi update booking status
+  -> booking-service gọi user-service /api/soft-otp/verify
+  -> user-service tự sinh lại expectedOtp và so khớp current window ±1
+```
+
 ### Muốn sửa đặt sân
 
 ```text
@@ -839,4 +869,3 @@ presentation/screens/owner/cubit/owner_realtime_cubit.dart
 domain/use_cases/realtime_use_case.dart
 data/data_source/services/realtime_socket_data_source.dart
 ```
-

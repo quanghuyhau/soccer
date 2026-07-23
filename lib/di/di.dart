@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 
@@ -23,6 +24,11 @@ void configureDependencies() => getIt.init();
 abstract class AppInjectableModule {
   @lazySingleton
   AppConfig get appConfig => AppConfig.fromEnvironment();
+
+  @lazySingleton
+  FlutterSecureStorage get flutterSecureStorage {
+    return const FlutterSecureStorage();
+  }
 
   @lazySingleton
   AuthTokenProvider authTokenProvider(AppSessionCubit sessionCubit) {

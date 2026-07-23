@@ -7,10 +7,16 @@ class UpdateBookingStatusParams {
   const UpdateBookingStatusParams({
     required this.bookingId,
     required this.status,
+    this.otpDeviceId,
+    this.otpCode,
+    this.otpPurpose,
   });
 
   final String bookingId;
   final String status;
+  final String? otpDeviceId;
+  final String? otpCode;
+  final String? otpPurpose;
 }
 
 @lazySingleton
@@ -38,7 +44,12 @@ class BookingUseCase {
   Future<Booking> updateBookingStatus(UpdateBookingStatusParams params) {
     return _repository.updateBookingStatus(
       bookingId: params.bookingId,
-      request: UpdateBookingStatusRequest(status: params.status),
+      request: UpdateBookingStatusRequest(
+        status: params.status,
+        otpDeviceId: params.otpDeviceId,
+        otpCode: params.otpCode,
+        otpPurpose: params.otpPurpose,
+      ),
     );
   }
 }

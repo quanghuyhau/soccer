@@ -21,6 +21,7 @@ import 'package:soccer/presentation/screens/owner/state/owner_realtime_state.dar
 import 'package:soccer/presentation/screens/owner/state/owner_state.dart';
 import 'package:soccer/presentation/screens/owner/state/venue_mutation_state.dart';
 import 'package:soccer/presentation/screens/owner/ui/venue_dialog.dart';
+import 'package:soccer/presentation/screens/soft_otp/ui/soft_otp_dialog.dart';
 
 class OwnerScreen extends StatelessWidget {
   const OwnerScreen({super.key});
@@ -295,10 +296,31 @@ class OwnerScreen extends StatelessWidget {
     );
   }
 
-  void _update(BuildContext context, String bookingId, String status) {
-    context.read<BookingStatusCubit>().update(
+  Future<void> _update(
+    BuildContext context,
+    String bookingId,
+    String status,
+  ) async {
+    final statusCubit = context.read<BookingStatusCubit>();
+    SoftOtpCodeResult? otp;
+    if (status == 'CONFIRMED') {
+      otp = await showSoftOtpCodeDialog(
+        context: context,
+        purpose: 'BOOKING_CONFIRM',
+        transactionId: bookingId,
+        title: 'Xác nhận booking',
+      );
+      if (otp == null) {
+        return;
+      }
+    }
+
+    statusCubit.update(
       bookingId: bookingId,
       status: status,
+      otpDeviceId: otp?.deviceId,
+      otpCode: otp?.otpCode,
+      otpPurpose: otp?.purpose,
     );
   }
 }

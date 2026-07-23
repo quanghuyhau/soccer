@@ -28,12 +28,25 @@ class CreateBookingRequest {
 }
 
 class UpdateBookingStatusRequest {
-  const UpdateBookingStatusRequest({required this.status});
+  const UpdateBookingStatusRequest({
+    required this.status,
+    this.otpDeviceId,
+    this.otpCode,
+    this.otpPurpose,
+  });
 
   final String status;
+  final String? otpDeviceId;
+  final String? otpCode;
+  final String? otpPurpose;
 
   Map<String, dynamic> toJson() {
-    return {'status': status};
+    return {
+      'status': status,
+      if (otpDeviceId != null) 'otpDeviceId': otpDeviceId,
+      if (otpCode != null) 'otpCode': otpCode,
+      if (otpPurpose != null) 'otpPurpose': otpPurpose,
+    };
   }
 }
 

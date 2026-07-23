@@ -18,11 +18,20 @@ class BookingStatusCubit extends Cubit<BookingStatusState> {
   Future<void> update({
     required String bookingId,
     required String status,
+    String? otpDeviceId,
+    String? otpCode,
+    String? otpPurpose,
   }) async {
     emit(const BookingStatusLoading());
     try {
       final booking = await _useCase.bookings.updateBookingStatus(
-        UpdateBookingStatusParams(bookingId: bookingId, status: status),
+        UpdateBookingStatusParams(
+          bookingId: bookingId,
+          status: status,
+          otpDeviceId: otpDeviceId,
+          otpCode: otpCode,
+          otpPurpose: otpPurpose,
+        ),
       );
       emit(BookingStatusSuccess(booking));
       await _dashboardCubit.load();

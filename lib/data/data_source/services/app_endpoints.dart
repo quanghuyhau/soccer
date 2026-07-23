@@ -5,6 +5,8 @@ class AppEndpoints {
   static const authRegister = '/api/auth/register';
   static const authRefreshToken = '/api/auth/refresh-token';
   static const currentUser = '/api/users/me';
+  static const softOtpActivate = '/api/soft-otp/activate';
+  static const softOtpVerify = '/api/soft-otp/verify';
 
   static const venues = '/api/venues';
   static String venue(String venueId) => '/api/venues/$venueId';
