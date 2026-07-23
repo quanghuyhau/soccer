@@ -839,7 +839,8 @@ POST /api/soft-otp/activate
 Owner xác nhận booking
   -> bookingId là transactionId
   -> app sinh otp = HMAC_SHA256(secret, purpose|transactionId|timeWindow)
-  -> app gửi otpDeviceId + otpCode + otpPurpose khi update booking status
+  -> app hiển thị OTP 6 số cho user nhập lại
+  -> nếu user nhập khớp thì app gửi otpDeviceId + otpCode + otpPurpose khi update booking status
   -> booking-service gọi user-service /api/soft-otp/verify
   -> user-service tự sinh lại expectedOtp và so khớp current window ±1
 ```

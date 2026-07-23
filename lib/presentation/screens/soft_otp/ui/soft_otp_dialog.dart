@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:soccer/di/di.dart';
@@ -53,9 +54,11 @@ Future<SoftOtpCodeResult?> showSoftOtpCodeDialog({
     barrierDismissible: false,
     builder: (_) {
       return BlocProvider(
-        create: (_) =>
-            getIt<SoftOtpCubit>()
-              ..activateDevice(purpose: purpose, transactionId: transactionId),
+        create: (_) => getIt<SoftOtpCubit>()
+          ..prepareTransactionOtp(
+            purpose: purpose,
+            transactionId: transactionId,
+          ),
         child: _SoftOtpTransactionDialog(title: title),
       );
     },
@@ -132,30 +135,16 @@ class _SoftOtpTransactionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SoftOtpCubit, SoftOtpState>(
-      listenWhen: (previous, current) {
-        return previous.failure != current.failure ||
-            previous.generatedCode != current.generatedCode;
-      },
+      listenWhen: (previous, current) => previous.failure != current.failure,
       listener: (context, state) {
         final failure = state.failure;
         if (failure != null) {
           BasePopup.showFailure(failure, context: context);
         }
-
-        final code = state.generatedCode;
-        if (code != null) {
-          Navigator.of(context).pop(
-            SoftOtpCodeResult(
-              deviceId: code.deviceId,
-              otpCode: code.otp,
-              purpose: code.purpose,
-              transactionId: code.transactionId,
-            ),
-          );
-        }
       },
       builder: (context, state) {
         final cubit = context.read<SoftOtpCubit>();
+        final code = state.generatedCode;
 
         return _SoftOtpShell(
           title: title,
@@ -163,7 +152,7 @@ class _SoftOtpTransactionDialog extends StatelessWidget {
           onClose: () => Navigator.of(context).pop(),
           children: [
             Text(
-              'App sẽ tự sinh mã OTP từ secret trong máy và thông tin giao dịch hiện tại.',
+              'App đã sinh mã OTP từ secret trong máy. Nhập lại mã bên dưới để xác nhận giao dịch.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppColors.muted,
                 height: 1.35,
@@ -179,18 +168,74 @@ class _SoftOtpTransactionDialog extends StatelessWidget {
               icon: Icons.timer_outlined,
               text: 'Mã hợp lệ theo time-window 30 giây.',
             ),
+            const SizedBox(height: 14),
+            _OtpCodeBox(code: code?.otp),
+            const SizedBox(height: 14),
+            TextField(
+              controller: cubit.otpController,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              maxLength: 6,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(6),
+              ],
+              decoration: const InputDecoration(
+                counterText: '',
+                labelText: 'Nhập mã OTP',
+                prefixIcon: Icon(Icons.pin_outlined),
+              ),
+            ),
             const SizedBox(height: 18),
             AppButton.primary(
-              label: state.isLoading ? 'Đang xác thực' : 'Xác nhận',
+              label: state.isLoading ? 'Đang tạo mã' : 'Xác nhận',
               icon: const Icon(Icons.arrow_forward),
+              isExpanded: true,
+              isLoading: state.isLoading,
+              onPressed: state.isLoading || code == null
+                  ? null
+                  : () {
+                      final input = cubit.otpController.text.trim();
+                      if (input.length != 6) {
+                        BasePopup.showError(
+                          'Mã OTP gồm 6 số',
+                          context: context,
+                        );
+                        return;
+                      }
+
+                      if (input != code.otp) {
+                        BasePopup.showError(
+                          'Mã OTP không khớp',
+                          context: context,
+                        );
+                        return;
+                      }
+
+                      Navigator.of(context).pop(
+                        SoftOtpCodeResult(
+                          deviceId: code.deviceId,
+                          otpCode: input,
+                          purpose: code.purpose,
+                          transactionId: code.transactionId,
+                        ),
+                      );
+                    },
+            ),
+            const SizedBox(height: 8),
+            AppButton.text(
+              label: 'Tạo lại mã',
               isExpanded: true,
               isLoading: state.isLoading,
               onPressed: state.isLoading
                   ? null
-                  : () => cubit.generateTransactionOtp(
-                      purpose: state.purpose,
-                      transactionId: state.transactionId,
-                    ),
+                  : () {
+                      cubit.otpController.clear();
+                      cubit.generateTransactionOtp(
+                        purpose: state.purpose,
+                        transactionId: state.transactionId,
+                      );
+                    },
             ),
           ],
         );
@@ -254,6 +299,33 @@ class _SoftOtpShell extends StatelessWidget {
             const SizedBox(height: 16),
             ...children,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OtpCodeBox extends StatelessWidget {
+  const _OtpCodeBox({required this.code});
+
+  final String? code;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      decoration: BoxDecoration(
+        color: AppColors.mint,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.teal.withValues(alpha: 0.18)),
+      ),
+      child: Text(
+        code ?? '------',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+          color: AppColors.teal,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 6,
         ),
       ),
     );

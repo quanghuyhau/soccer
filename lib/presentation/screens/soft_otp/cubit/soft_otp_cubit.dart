@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -9,9 +10,25 @@ import 'package:soccer/presentation/screens/soft_otp/state/soft_otp_state.dart';
 @injectable
 class SoftOtpCubit extends Cubit<SoftOtpState> {
   SoftOtpCubit(this._useCase)
-    : super(const SoftOtpState(purpose: 'TEST', transactionId: 'TEST'));
+    : super(const SoftOtpState(purpose: 'TEST', transactionId: 'TEST')) {
+    otpController = TextEditingController();
+  }
 
   final AppUseCase _useCase;
+  late final TextEditingController otpController;
+
+  Future<void> prepareTransactionOtp({
+    required String purpose,
+    required String transactionId,
+  }) async {
+    await activateDevice(purpose: purpose, transactionId: transactionId);
+    if (state.failure == null) {
+      await generateTransactionOtp(
+        purpose: purpose,
+        transactionId: transactionId,
+      );
+    }
+  }
 
   Future<void> activateDevice({
     required String purpose,
@@ -81,5 +98,11 @@ class SoftOtpCubit extends Cubit<SoftOtpState> {
         ),
       );
     }
+  }
+
+  @override
+  Future<void> close() {
+    otpController.dispose();
+    return super.close();
   }
 }
