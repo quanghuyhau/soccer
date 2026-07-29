@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "701626455793",
+    "project_id": "soccer-26751",
+    "storage_bucket": "soccer-26751.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:701626455793:android:a28f8adf7e517cb47efb50",
+        "android_client_info": {
+          "package_name": "com.example.soccer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAiZZizBd4IEEoE3-vDFJExolX-FgbyRQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

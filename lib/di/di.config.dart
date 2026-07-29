@@ -21,6 +21,8 @@ import 'package:soccer/data/data_source/services/auth_token_provider.dart'
     as _i896;
 import 'package:soccer/data/data_source/services/booking_data_source.dart'
     as _i105;
+import 'package:soccer/data/data_source/services/notification_data_source.dart'
+    as _i37;
 import 'package:soccer/data/data_source/services/pitch_data_source.dart'
     as _i533;
 import 'package:soccer/data/data_source/services/realtime_socket_data_source.dart'
@@ -35,6 +37,8 @@ import 'package:soccer/data/data_source/services/venue_data_source.dart'
     as _i1034;
 import 'package:soccer/data/repositories/booking_repository_impl.dart' as _i612;
 import 'package:soccer/data/repositories/login_repo_impl.dart' as _i633;
+import 'package:soccer/data/repositories/notification_repository_impl.dart'
+    as _i784;
 import 'package:soccer/data/repositories/pitch_repository_impl.dart' as _i991;
 import 'package:soccer/data/repositories/realtime_repository_impl.dart'
     as _i976;
@@ -46,6 +50,8 @@ import 'package:soccer/di/environment/app_config.dart' as _i529;
 import 'package:soccer/domain/repositories/app_repository.dart' as _i1009;
 import 'package:soccer/domain/repositories/booking_repository.dart' as _i378;
 import 'package:soccer/domain/repositories/login_repository.dart' as _i506;
+import 'package:soccer/domain/repositories/notification_repository.dart'
+    as _i476;
 import 'package:soccer/domain/repositories/pitch_repository.dart' as _i350;
 import 'package:soccer/domain/repositories/realtime_repository.dart' as _i602;
 import 'package:soccer/domain/repositories/soft_otp_repository.dart' as _i924;
@@ -53,9 +59,11 @@ import 'package:soccer/domain/repositories/venue_repository.dart' as _i771;
 import 'package:soccer/domain/use_cases/app_use_case.dart' as _i761;
 import 'package:soccer/domain/use_cases/booking_use_case.dart' as _i70;
 import 'package:soccer/domain/use_cases/login_use_case.dart' as _i687;
+import 'package:soccer/domain/use_cases/notification_use_case.dart' as _i215;
 import 'package:soccer/domain/use_cases/realtime_use_case.dart' as _i393;
 import 'package:soccer/domain/use_cases/soft_otp_use_case.dart' as _i149;
 import 'package:soccer/domain/use_cases/venue_use_case.dart' as _i119;
+import 'package:soccer/helpers/fcm_utils.dart' as _i838;
 import 'package:soccer/presentation/application/app_session.dart' as _i137;
 import 'package:soccer/presentation/screens/bookings/cubit/my_bookings_cubit.dart'
     as _i934;
@@ -87,6 +95,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i191.SoftOtpSecretStorage>(
       () => _i191.SoftOtpSecretStorage(gh<_i558.FlutterSecureStorage>()),
     );
+    gh.lazySingleton<_i838.FcmUtils>(
+      () => _i838.FcmUtils(gh<_i558.FlutterSecureStorage>()),
+    );
     gh.lazySingleton<_i896.AuthTokenProvider>(
       () => appInjectableModule.authTokenProvider(gh<_i137.AppSessionCubit>()),
     );
@@ -113,6 +124,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i105.BookingDataSource>(
       () => _i105.BookingDataSource(gh<_i373.ApiClient>()),
     );
+    gh.lazySingleton<_i37.NotificationDataSource>(
+      () => _i37.NotificationDataSource(gh<_i373.ApiClient>()),
+    );
     gh.lazySingleton<_i533.PitchDataSource>(
       () => _i533.PitchDataSource(gh<_i373.ApiClient>()),
     );
@@ -125,6 +139,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i771.VenueRepository>(
       () => _i725.VenueRepositoryImpl(gh<_i149.VenueDataSource>()),
     );
+    gh.lazySingleton<_i378.BookingRepository>(
+      () => _i612.BookingRepositoryImpl(gh<_i149.BookingDataSource>()),
+    );
     gh.lazySingleton<_i149.AppDataSource>(
       () => _i149.AppDataSource(
         auth: gh<_i149.AuthDataSource>(),
@@ -133,10 +150,8 @@ extension GetItInjectableX on _i174.GetIt {
         bookings: gh<_i149.BookingDataSource>(),
         realtime: gh<_i149.RealtimeSocketDataSource>(),
         softOtp: gh<_i149.SoftOtpDataSource>(),
+        notifications: gh<_i149.NotificationDataSource>(),
       ),
-    );
-    gh.lazySingleton<_i378.BookingRepository>(
-      () => _i612.BookingRepositoryImpl(gh<_i149.BookingDataSource>()),
     );
     gh.lazySingleton<_i350.PitchRepository>(
       () => _i991.PitchRepositoryImpl(gh<_i149.PitchDataSource>()),
@@ -156,6 +171,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i506.AuthRepository>(
       () => _i633.AuthRepositoryImpl(gh<_i149.AuthDataSource>()),
     );
+    gh.lazySingleton<_i687.AuthUseCase>(
+      () => _i687.AuthUseCase(gh<_i506.AuthRepository>()),
+    );
+    gh.lazySingleton<_i70.BookingUseCase>(
+      () => _i70.BookingUseCase(gh<_i378.BookingRepository>()),
+    );
+    gh.lazySingleton<_i476.NotificationRepository>(
+      () =>
+          _i784.NotificationRepositoryImpl(gh<_i149.NotificationDataSource>()),
+    );
     gh.lazySingleton<_i1009.AppRepository>(
       () => _i1009.AppRepository(
         auth: gh<_i1009.AuthRepository>(),
@@ -164,13 +189,11 @@ extension GetItInjectableX on _i174.GetIt {
         bookings: gh<_i1009.BookingRepository>(),
         realtime: gh<_i1009.RealtimeRepository>(),
         softOtp: gh<_i1009.SoftOtpRepository>(),
+        notifications: gh<_i1009.NotificationRepository>(),
       ),
     );
-    gh.lazySingleton<_i687.AuthUseCase>(
-      () => _i687.AuthUseCase(gh<_i506.AuthRepository>()),
-    );
-    gh.lazySingleton<_i70.BookingUseCase>(
-      () => _i70.BookingUseCase(gh<_i378.BookingRepository>()),
+    gh.lazySingleton<_i215.NotificationUseCase>(
+      () => _i215.NotificationUseCase(gh<_i476.NotificationRepository>()),
     );
     gh.lazySingleton<_i149.SoftOtpUseCase>(
       () => _i149.SoftOtpUseCase(gh<_i924.SoftOtpRepository>()),
@@ -182,6 +205,7 @@ extension GetItInjectableX on _i174.GetIt {
         bookings: gh<_i761.BookingUseCase>(),
         realtime: gh<_i761.RealtimeUseCase>(),
         softOtp: gh<_i761.SoftOtpUseCase>(),
+        notifications: gh<_i761.NotificationUseCase>(),
       ),
     );
     gh.factory<_i934.MyBookingsCubit>(
@@ -193,16 +217,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i744.VenuesCubit>(
       () => _i744.VenuesCubit(gh<_i761.AppUseCase>()),
     );
-    gh.factory<_i858.AuthCubit>(
-      () => _i858.AuthCubit(
-        useCase: gh<_i761.AppUseCase>(),
-        sessionCubit: gh<_i137.AppSessionCubit>(),
-      ),
-    );
     gh.factory<_i463.OwnerDashboardCubit>(
       () => _i463.OwnerDashboardCubit(
         useCase: gh<_i761.AppUseCase>(),
         sessionCubit: gh<_i137.AppSessionCubit>(),
+      ),
+    );
+    gh.factory<_i858.AuthCubit>(
+      () => _i858.AuthCubit(
+        useCase: gh<_i761.AppUseCase>(),
+        sessionCubit: gh<_i137.AppSessionCubit>(),
+        fcmUtils: gh<_i838.FcmUtils>(),
       ),
     );
     return this;
