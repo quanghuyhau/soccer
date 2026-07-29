@@ -5,6 +5,7 @@ import 'package:soccer/data/data_source/services/app_data_source.dart';
 import 'package:soccer/di/di.dart';
 import 'package:soccer/di/environment/app_config.dart';
 import 'package:soccer/domain/use_cases/app_use_case.dart';
+import 'package:soccer/helpers/notification_registration_service.dart';
 import 'package:soccer/utilities/routes/app_navigator.dart';
 import 'package:soccer/presentation/common/widgets/app_design.dart';
 import 'package:soccer/presentation/screens/login/cubit/login_cubit.dart';
@@ -29,6 +30,7 @@ class _SoccerAppState extends State<SoccerApp> {
 
   @override
   void dispose() {
+    getIt<NotificationRegistrationService>().dispose();
     getIt<AppDataSource>().dispose();
     getIt<AppSessionCubit>().close();
     super.dispose();

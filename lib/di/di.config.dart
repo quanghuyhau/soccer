@@ -64,6 +64,7 @@ import 'package:soccer/domain/use_cases/realtime_use_case.dart' as _i393;
 import 'package:soccer/domain/use_cases/soft_otp_use_case.dart' as _i149;
 import 'package:soccer/domain/use_cases/venue_use_case.dart' as _i119;
 import 'package:soccer/helpers/fcm_utils.dart' as _i838;
+import 'package:soccer/helpers/notification_registration_service.dart' as _i794;
 import 'package:soccer/presentation/application/app_session.dart' as _i137;
 import 'package:soccer/presentation/screens/bookings/cubit/my_bookings_cubit.dart'
     as _i934;
@@ -223,11 +224,19 @@ extension GetItInjectableX on _i174.GetIt {
         sessionCubit: gh<_i137.AppSessionCubit>(),
       ),
     );
+    gh.lazySingleton<_i794.NotificationRegistrationService>(
+      () => _i794.NotificationRegistrationService(
+        useCase: gh<_i761.AppUseCase>(),
+        sessionCubit: gh<_i137.AppSessionCubit>(),
+        fcmUtils: gh<_i838.FcmUtils>(),
+      ),
+    );
     gh.factory<_i858.AuthCubit>(
       () => _i858.AuthCubit(
         useCase: gh<_i761.AppUseCase>(),
         sessionCubit: gh<_i137.AppSessionCubit>(),
-        fcmUtils: gh<_i838.FcmUtils>(),
+        notificationRegistrationService:
+            gh<_i794.NotificationRegistrationService>(),
       ),
     );
     return this;

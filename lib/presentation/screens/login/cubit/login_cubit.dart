@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:soccer/domain/entities/app_models.dart';
-import 'package:soccer/helpers/fcm_utils.dart';
+import 'package:soccer/helpers/notification_registration_service.dart';
 import 'package:soccer/presentation/application/app_session.dart';
 import 'package:soccer/domain/use_cases/app_use_case.dart';
 import 'package:soccer/presentation/screens/login/state/auth_state.dart';
@@ -12,15 +12,15 @@ class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     required AppUseCase useCase,
     required AppSessionCubit sessionCubit,
-    required FcmUtils fcmUtils,
+    required NotificationRegistrationService notificationRegistrationService,
   }) : _useCase = useCase,
        _sessionCubit = sessionCubit,
-       _fcmUtils = fcmUtils,
+       _notificationRegistrationService = notificationRegistrationService,
        super(const AuthInitial());
 
   final AppUseCase _useCase;
   final AppSessionCubit _sessionCubit;
-  final FcmUtils _fcmUtils;
+  final NotificationRegistrationService _notificationRegistrationService;
 
   Future<void> login({
     required String username,
@@ -33,7 +33,7 @@ class AuthCubit extends Cubit<AuthState> {
         LoginRequest(username: username.trim(), password: password),
       );
       _sessionCubit.setSession(session);
-      await _initAppForNotification();
+      await _notificationRegistrationService.registerCurrentDeviceIfLoggedIn();
       emit(const LoginSuccess());
     } catch (error, stackTrace) {
       emit(AuthFailure.from(error, stackTrace));
@@ -66,22 +66,6 @@ class AuthCubit extends Cubit<AuthState> {
       emit(const RegisterSuccess());
     } catch (error, stackTrace) {
       emit(AuthFailure.from(error, stackTrace));
-    }
-  }
-
-  Future<void> _initAppForNotification() async {
-    try {
-      final request = await _fcmUtils.buildInitAppRequest();
-      if (request == null) {
-        return;
-      }
-
-      await _useCase.notifications.initApp(request);
-    } catch (error) {
-      // Dang ky notification khong duoc lam hong luong dang nhap.
-      // Neu loi, xem API/FCM log de xu ly rieng.
-      // ignore: avoid_print
-      print('Init app notification failed: $error');
     }
   }
 }
