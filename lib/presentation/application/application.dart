@@ -9,8 +9,8 @@ import 'package:soccer/helpers/notification_registration_service.dart';
 import 'package:soccer/utilities/routes/app_navigator.dart';
 import 'package:soccer/presentation/common/widgets/app_design.dart';
 import 'package:soccer/presentation/screens/login/cubit/login_cubit.dart';
-import 'package:soccer/presentation/application/auth_gate.dart';
 import 'package:soccer/presentation/application/app_session.dart';
+import 'package:soccer/presentation/screens/splash/ui/splash_screen.dart';
 
 class SoccerApp extends StatefulWidget {
   const SoccerApp({super.key});
@@ -94,7 +94,7 @@ class _SoccerAppState extends State<SoccerApp> {
               indicatorColor: AppColors.mint,
             ),
           ),
-          home: const AuthGate(),
+          home: const SplashScreen(),
         ),
       ),
     );

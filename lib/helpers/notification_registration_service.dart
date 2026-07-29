@@ -34,7 +34,6 @@ class NotificationRegistrationService {
     }
 
     _started = true;
-    registerCurrentDeviceIfLoggedIn();
 
     _sessionSubscription = _sessionCubit.stream.listen((session) {
       if (session != null) {
@@ -47,9 +46,18 @@ class NotificationRegistrationService {
     });
   }
 
+  /// Splash goi ham nay de dang ky device ngay khi app vua khoi dong.
+  Future<void> registerCurrentDeviceOnAppStart() {
+    return _registerCurrentDevice(allowAnonymous: true);
+  }
+
   /// Gui deviceId/deviceName/firebaseToken len backend neu app da dang nhap.
   Future<void> registerCurrentDeviceIfLoggedIn() async {
-    if (_registering || _sessionCubit.state == null) {
+    return _registerCurrentDevice(allowAnonymous: false);
+  }
+
+  Future<void> _registerCurrentDevice({required bool allowAnonymous}) async {
+    if (_registering || (!allowAnonymous && _sessionCubit.state == null)) {
       return;
     }
 
@@ -61,7 +69,11 @@ class NotificationRegistrationService {
       }
 
       await _useCase.notifications.initApp(request);
-      debugPrint('Init app notification success');
+      debugPrint(
+        allowAnonymous
+            ? 'Init app notification success on splash'
+            : 'Init app notification success after login',
+      );
     } catch (error) {
       debugPrint('Init app notification failed: $error');
     } finally {

@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:soccer/data/data_source/services/auth_token_provider.dart';
+import 'package:soccer/data/data_source/services/device_identity_provider.dart';
 import 'package:soccer/data/data_source/services/dio_provider.dart';
 import 'package:soccer/data/data_source/services/token_refresh_service.dart';
 import 'package:soccer/di/environment/app_config.dart';
@@ -44,11 +45,13 @@ abstract class AppInjectableModule {
   Dio dio(
     AppConfig config,
     AuthTokenProvider authTokenProvider,
+    DeviceIdentityProvider deviceIdentityProvider,
     TokenRefreshService tokenRefreshService,
   ) {
     return createAppDio(
       config: config,
       authTokenProvider: authTokenProvider,
+      deviceIdentityProvider: deviceIdentityProvider,
       tokenRefreshService: tokenRefreshService,
     );
   }

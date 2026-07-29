@@ -21,6 +21,8 @@ import 'package:soccer/data/data_source/services/auth_token_provider.dart'
     as _i896;
 import 'package:soccer/data/data_source/services/booking_data_source.dart'
     as _i105;
+import 'package:soccer/data/data_source/services/device_identity_provider.dart'
+    as _i449;
 import 'package:soccer/data/data_source/services/notification_data_source.dart'
     as _i37;
 import 'package:soccer/data/data_source/services/pitch_data_source.dart'
@@ -96,14 +98,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i191.SoftOtpSecretStorage>(
       () => _i191.SoftOtpSecretStorage(gh<_i558.FlutterSecureStorage>()),
     );
-    gh.lazySingleton<_i838.FcmUtils>(
-      () => _i838.FcmUtils(gh<_i558.FlutterSecureStorage>()),
+    gh.lazySingleton<_i449.DeviceIdentityProvider>(
+      () => _i449.DeviceIdentityProvider(gh<_i558.FlutterSecureStorage>()),
     );
     gh.lazySingleton<_i896.AuthTokenProvider>(
       () => appInjectableModule.authTokenProvider(gh<_i137.AppSessionCubit>()),
     );
     gh.lazySingleton<_i602.RealtimeRepository>(
       () => _i976.RealtimeRepositoryImpl(gh<_i149.RealtimeSocketDataSource>()),
+    );
+    gh.lazySingleton<_i838.FcmUtils>(
+      () => _i838.FcmUtils(gh<_i449.DeviceIdentityProvider>()),
     );
     gh.lazySingleton<_i585.TokenRefreshService>(
       () => _i585.TokenRefreshService(gh<_i529.AppConfig>()),
@@ -115,6 +120,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => appInjectableModule.dio(
         gh<_i529.AppConfig>(),
         gh<_i896.AuthTokenProvider>(),
+        gh<_i449.DeviceIdentityProvider>(),
         gh<_i585.TokenRefreshService>(),
       ),
     );

@@ -1,16 +1,12 @@
-import 'dart:io';
-import 'dart:math';
-
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
+import 'package:soccer/data/data_source/services/device_identity_provider.dart';
 import 'package:soccer/domain/entities/app_models.dart';
+import 'package:soccer/utilities/utils/app_utils.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -20,18 +16,15 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 @lazySingleton
 class FcmUtils {
-  FcmUtils(this._secureStorage);
+  FcmUtils(this._deviceIdentityProvider);
 
   static const channelId = 'booking_notifications';
   static const channelName = 'Booking notifications';
   static const channelDescription =
       'Thong bao dat san va cap nhat trang thai booking';
-  static const _deviceIdKey = 'fcm_device_id';
-
-  final FlutterSecureStorage _secureStorage;
+  final DeviceIdentityProvider _deviceIdentityProvider;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
-  final DeviceInfoPlugin _deviceInfoPlugin = DeviceInfoPlugin();
 
   bool _initialized = false;
 
@@ -79,18 +72,17 @@ class FcmUtils {
       return null;
     }
 
-    final deviceId = await _getOrCreateDeviceId();
-    final packageInfo = await PackageInfo.fromPlatform();
-    final deviceInfo = await _readDeviceInfo();
+    final deviceId = await _deviceIdentityProvider.getOrCreateDeviceId();
 
     return InitAppRequest(
       deviceId: deviceId,
-      deviceName: deviceInfo.deviceName,
+      deviceName: Utils.deviceName,
       firebaseToken: firebaseToken,
-      platform: deviceInfo.platform,
-      appVersion: packageInfo.version,
-      buildNumber: packageInfo.buildNumber,
-      osVersion: deviceInfo.osVersion,
+      version: Utils.appVersion,
+      channelApp: 'QR68',
+      model: Utils.deviceName,
+      platform: Utils.platform.toUpperCase(),
+      publicKey: Utils.generatePublicKeyBase64(),
     );
   }
 
@@ -162,62 +154,4 @@ class FcmUtils {
   void _handleLocalNotificationTap(NotificationResponse response) {
     debugPrint('Local notification tapped: ${response.payload}');
   }
-
-  Future<String> _getOrCreateDeviceId() async {
-    final savedDeviceId = await _secureStorage.read(key: _deviceIdKey);
-    if (savedDeviceId != null && savedDeviceId.isNotEmpty) {
-      return savedDeviceId;
-    }
-
-    final generatedDeviceId = 'DEVICE_${_randomHex(24)}';
-    await _secureStorage.write(key: _deviceIdKey, value: generatedDeviceId);
-    return generatedDeviceId;
-  }
-
-  String _randomHex(int length) {
-    final random = Random.secure();
-    const chars = '0123456789abcdef';
-    return List.generate(
-      length,
-      (_) => chars[random.nextInt(chars.length)],
-    ).join();
-  }
-
-  Future<_DeviceSnapshot> _readDeviceInfo() async {
-    if (Platform.isAndroid) {
-      final android = await _deviceInfoPlugin.androidInfo;
-      return _DeviceSnapshot(
-        platform: 'ANDROID',
-        deviceName: '${android.manufacturer} ${android.model}'.trim(),
-        osVersion: 'Android ${android.version.release}',
-      );
-    }
-
-    if (Platform.isIOS) {
-      final ios = await _deviceInfoPlugin.iosInfo;
-      return _DeviceSnapshot(
-        platform: 'IOS',
-        deviceName: '${ios.name} ${ios.model}'.trim(),
-        osVersion: '${ios.systemName} ${ios.systemVersion}',
-      );
-    }
-
-    return _DeviceSnapshot(
-      platform: Platform.operatingSystem.toUpperCase(),
-      deviceName: Platform.localHostname,
-      osVersion: Platform.operatingSystemVersion,
-    );
-  }
-}
-
-class _DeviceSnapshot {
-  const _DeviceSnapshot({
-    required this.platform,
-    required this.deviceName,
-    required this.osVersion,
-  });
-
-  final String platform;
-  final String deviceName;
-  final String osVersion;
 }

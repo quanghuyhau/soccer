@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 
 import 'package:soccer/data/data_source/services/auth_token_provider.dart';
 import 'package:soccer/data/data_source/services/app_endpoints.dart';
+import 'package:soccer/data/data_source/services/device_identity_provider.dart';
 import 'package:soccer/data/data_source/services/token_refresh_service.dart';
+import 'package:soccer/utilities/utils/app_utils.dart';
 
 const _skipAuthKey = 'skipAuth';
 const _retriedAfterRefreshKey = 'retriedAfterRefresh';
@@ -10,13 +12,16 @@ const _retriedAfterRefreshKey = 'retriedAfterRefresh';
 class AppInterceptor extends Interceptor {
   AppInterceptor({
     required AuthTokenProvider authTokenProvider,
+    required DeviceIdentityProvider deviceIdentityProvider,
     required TokenRefreshService tokenRefreshService,
     required Dio dio,
   }) : _authTokenProvider = authTokenProvider,
+       _deviceIdentityProvider = deviceIdentityProvider,
        _tokenRefreshService = tokenRefreshService,
        _dio = dio;
 
   final AuthTokenProvider _authTokenProvider;
+  final DeviceIdentityProvider _deviceIdentityProvider;
   final TokenRefreshService _tokenRefreshService;
   final Dio _dio;
 
@@ -33,6 +38,9 @@ class AppInterceptor extends Interceptor {
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
+    options.headers['X-Device-Id'] = await _deviceIdentityProvider
+        .getOrCreateDeviceId();
+    options.headers['X-Request-Id'] = Utils.generateRequestId();
     options.headers['X-Requested-With'] = 'XMLHttpRequest';
     handler.next(options);
   }
