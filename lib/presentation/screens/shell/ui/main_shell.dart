@@ -6,6 +6,7 @@ import 'package:soccer/presentation/common/widgets/app_button.dart';
 import 'package:soccer/presentation/common/widgets/app_design.dart';
 import 'package:soccer/presentation/common/widgets/base_screen.dart';
 import 'package:soccer/presentation/screens/bookings/ui/my_bookings_screen.dart';
+import 'package:soccer/presentation/screens/notifications/ui/notifications_screen.dart';
 import 'package:soccer/presentation/screens/owner/ui/owner_screen.dart';
 import 'package:soccer/presentation/screens/soft_otp/ui/soft_otp_dialog.dart';
 import 'package:soccer/presentation/screens/venues/ui/venues_screen.dart';
@@ -28,6 +29,7 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       const VenuesScreen(),
       const MyBookingsScreen(),
+      const NotificationsScreen(),
       if (isOwner) const OwnerScreen(),
       const _ProfileScreen(),
     ];
@@ -64,6 +66,11 @@ class _MainShellState extends State<MainShell> {
                 icon: Icon(Icons.event_note_outlined),
                 selectedIcon: Icon(Icons.event_note),
                 label: 'Lịch đặt',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.notifications_none),
+                selectedIcon: Icon(Icons.notifications),
+                label: 'Thông báo',
               ),
               if (isOwner)
                 const NavigationDestination(

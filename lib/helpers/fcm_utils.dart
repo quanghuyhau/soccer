@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:soccer/domain/entities/app_models.dart';
+import 'package:soccer/domain/use_cases/notification_history_use_case.dart';
 import 'package:soccer/utilities/utils/app_utils.dart';
 
 @pragma('vm:entry-point')
@@ -15,7 +18,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 @lazySingleton
 class FcmUtils {
-  FcmUtils();
+  FcmUtils(this._notificationHistoryUseCase);
+
+  final NotificationHistoryUseCase _notificationHistoryUseCase;
 
   static const channelId = 'booking_notifications';
   static const channelName = 'Booking notifications';
@@ -118,16 +123,20 @@ class FcmUtils {
   Future<void> _showForegroundNotification(RemoteMessage message) async {
     final notification = message.notification;
     final android = notification?.android;
+    final title = notification?.title ?? _readString(message.data, 'title');
+    final body = notification?.body ?? _readString(message.data, 'body');
 
-    if (notification == null) {
-      debugPrint('FCM data message: ${message.data}');
+    await _saveNotification(message, title: title, body: body);
+
+    if (title == null && body == null) {
+      debugPrint('FCM message without visible content: ${message.data}');
       return;
     }
 
     await _localNotifications.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
+      message.messageId?.hashCode ?? message.hashCode,
+      title ?? 'Thông báo',
+      body ?? '',
       NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
@@ -139,7 +148,7 @@ class FcmUtils {
         ),
         iOS: const DarwinNotificationDetails(),
       ),
-      payload: message.data.toString(),
+      payload: jsonEncode(message.data),
     );
   }
 
@@ -149,5 +158,41 @@ class FcmUtils {
 
   void _handleLocalNotificationTap(NotificationResponse response) {
     debugPrint('Local notification tapped: ${response.payload}');
+  }
+
+  Future<void> _saveNotification(
+    RemoteMessage message, {
+    String? title,
+    String? body,
+  }) async {
+    try {
+      await _notificationHistoryUseCase.saveNotification(
+        NotificationHistoryItem(
+          id: message.messageId ?? Utils.generateRequestId(),
+          title: title ?? 'Thông báo',
+          body: body ?? '',
+          type:
+              _readString(message.data, 'type') ??
+              _readString(message.data, 'event') ??
+              'UNKNOWN',
+          bookingId:
+              _readString(message.data, 'bookingId') ??
+              _readString(message.data, 'booking_id'),
+          payloadJson: jsonEncode(message.data),
+          receivedAt: message.sentTime ?? DateTime.now(),
+          isRead: false,
+        ),
+      );
+    } catch (error) {
+      debugPrint('Save FCM notification failed: $error');
+    }
+  }
+
+  String? _readString(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value is String && value.isNotEmpty) {
+      return value;
+    }
+    return null;
   }
 }

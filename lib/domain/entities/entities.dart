@@ -4,6 +4,7 @@ export 'package:soccer/domain/entities/auth_tokens.dart';
 export 'package:soccer/domain/entities/booking.dart';
 export 'package:soccer/domain/entities/pitch.dart';
 export 'package:soccer/domain/entities/pitch_price.dart';
+export 'package:soccer/domain/entities/notification_history_item.dart';
 export 'package:soccer/domain/entities/realtime_event.dart';
 export 'package:soccer/domain/entities/soft_otp.dart';
 export 'package:soccer/domain/entities/venue.dart';

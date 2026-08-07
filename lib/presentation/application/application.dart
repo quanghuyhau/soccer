@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:soccer/data/data_source/local/db/app_database.dart';
 import 'package:soccer/data/data_source/services/app_data_source.dart';
 import 'package:soccer/di/di.dart';
 import 'package:soccer/di/environment/app_config.dart';
@@ -32,6 +35,7 @@ class _SoccerAppState extends State<SoccerApp> {
   void dispose() {
     getIt<NotificationRegistrationService>().dispose();
     getIt<AppDataSource>().dispose();
+    unawaited(getIt<AppDatabase>().close());
     getIt<AppSessionCubit>().close();
     super.dispose();
   }

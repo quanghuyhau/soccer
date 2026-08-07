@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:soccer/domain/use_cases/login_use_case.dart';
 import 'package:soccer/domain/use_cases/booking_use_case.dart';
 import 'package:soccer/domain/use_cases/notification_use_case.dart';
+import 'package:soccer/domain/use_cases/notification_history_use_case.dart';
 import 'package:soccer/domain/use_cases/realtime_use_case.dart';
 import 'package:soccer/domain/use_cases/soft_otp_use_case.dart';
 import 'package:soccer/domain/use_cases/venue_use_case.dart';
@@ -10,6 +11,7 @@ import 'package:soccer/domain/use_cases/venue_use_case.dart';
 export 'package:soccer/domain/use_cases/login_use_case.dart';
 export 'package:soccer/domain/use_cases/booking_use_case.dart';
 export 'package:soccer/domain/use_cases/notification_use_case.dart';
+export 'package:soccer/domain/use_cases/notification_history_use_case.dart';
 export 'package:soccer/domain/use_cases/realtime_use_case.dart';
 export 'package:soccer/domain/use_cases/soft_otp_use_case.dart';
 export 'package:soccer/domain/use_cases/venue_use_case.dart';
@@ -23,6 +25,7 @@ class AppUseCase {
     required this.realtime,
     required this.softOtp,
     required this.notifications,
+    required this.notificationHistory,
   });
 
   final AuthUseCase auth;
@@ -31,4 +34,5 @@ class AppUseCase {
   final RealtimeUseCase realtime;
   final SoftOtpUseCase softOtp;
   final NotificationUseCase notifications;
+  final NotificationHistoryUseCase notificationHistory;
 }
