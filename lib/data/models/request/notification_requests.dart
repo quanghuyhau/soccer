@@ -10,7 +10,7 @@ class InitAppRequest extends BaseRequest {
     required this.channelApp,
     required this.model,
     required this.platform,
-    required this.publicKey,
+    // required this.publicKey,
   });
 
   final String deviceName;
@@ -19,7 +19,7 @@ class InitAppRequest extends BaseRequest {
   final String channelApp;
   final String model;
   final String platform;
-  final String publicKey;
+  // final String publicKey;
 
   Map<String, dynamic> toJson() {
     return {
@@ -29,7 +29,7 @@ class InitAppRequest extends BaseRequest {
       'deviceName': deviceName,
       'model': model,
       'firebaseToken': firebaseToken,
-      'publicKey': publicKey,
+      // 'publicKey': publicKey,
       'channelApp': channelApp,
       'version': version,
       'platform': platform,

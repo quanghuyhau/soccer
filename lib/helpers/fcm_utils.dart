@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 
-import 'package:soccer/data/data_source/services/device_identity_provider.dart';
 import 'package:soccer/domain/entities/app_models.dart';
 import 'package:soccer/utilities/utils/app_utils.dart';
 
@@ -16,13 +15,12 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 @lazySingleton
 class FcmUtils {
-  FcmUtils(this._deviceIdentityProvider);
+  FcmUtils();
 
   static const channelId = 'booking_notifications';
   static const channelName = 'Booking notifications';
   static const channelDescription =
       'Thong bao dat san va cap nhat trang thai booking';
-  final DeviceIdentityProvider _deviceIdentityProvider;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
@@ -72,17 +70,15 @@ class FcmUtils {
       return null;
     }
 
-    final deviceId = await _deviceIdentityProvider.getOrCreateDeviceId();
-
     return InitAppRequest(
-      deviceId: deviceId,
+      deviceId: Utils.deviceId,
       deviceName: Utils.deviceName,
       firebaseToken: firebaseToken,
       version: Utils.appVersion,
-      channelApp: 'QR68',
+      channelApp: 'soccer',
       model: Utils.deviceName,
       platform: Utils.platform.toUpperCase(),
-      publicKey: Utils.generatePublicKeyBase64(),
+      // publicKey: Utils.generatePublicKeyBase64(),
     );
   }
 

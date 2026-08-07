@@ -5,7 +5,7 @@ class AppConfig {
     return const AppConfig(
       baseUrl: String.fromEnvironment(
         'API_BASE_URL',
-        defaultValue: 'http://192.168.102.51:8090',
+        defaultValue: 'http://192.168.102.69:8090',
       ),
     );
   }

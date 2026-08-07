@@ -1,8 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'package:soccer/data/data_source/services/device_identity_provider.dart';
 import 'package:soccer/di/di.dart';
 import 'package:soccer/helpers/fcm_utils.dart';
 import 'package:soccer/helpers/notification_registration_service.dart';
@@ -14,7 +14,7 @@ Future<void> main() async {
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   configureDependencies();
-  await Utils.initSystemInfo(getIt<DeviceIdentityProvider>());
+  await Utils.initSystemInfo(getIt<FlutterSecureStorage>());
   await getIt<FcmUtils>().initialize();
   getIt<NotificationRegistrationService>().start();
   runApp(const SoccerApp());
