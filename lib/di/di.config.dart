@@ -14,8 +14,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:soccer/data/data_source/local/db/app_database.dart' as _i787;
+import 'package:soccer/data/data_source/local/db/booking_cache_local_data_source.dart'
+    as _i549;
 import 'package:soccer/data/data_source/local/db/notification_local_data_source.dart'
     as _i219;
+import 'package:soccer/data/data_source/local/db/venue_cache_local_data_source.dart'
+    as _i576;
 import 'package:soccer/data/data_source/services/api_client.dart' as _i373;
 import 'package:soccer/data/data_source/services/app_data_source.dart' as _i149;
 import 'package:soccer/data/data_source/services/auth_data_source.dart'
@@ -114,8 +118,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i602.RealtimeRepository>(
       () => _i976.RealtimeRepositoryImpl(gh<_i149.RealtimeSocketDataSource>()),
     );
+    gh.lazySingleton<_i549.BookingCacheLocalDataSource>(
+      () => _i549.BookingCacheLocalDataSource(gh<_i787.AppDatabase>()),
+    );
     gh.lazySingleton<_i219.NotificationLocalDataSource>(
       () => _i219.NotificationLocalDataSource(gh<_i787.AppDatabase>()),
+    );
+    gh.lazySingleton<_i576.VenueCacheLocalDataSource>(
+      () => _i576.VenueCacheLocalDataSource(gh<_i787.AppDatabase>()),
     );
     gh.lazySingleton<_i585.TokenRefreshService>(
       () => _i585.TokenRefreshService(gh<_i529.AppConfig>()),
@@ -159,11 +169,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1034.VenueDataSource>(
       () => _i1034.VenueDataSource(gh<_i373.ApiClient>()),
     );
-    gh.lazySingleton<_i771.VenueRepository>(
-      () => _i725.VenueRepositoryImpl(gh<_i149.VenueDataSource>()),
-    );
     gh.lazySingleton<_i378.BookingRepository>(
-      () => _i612.BookingRepositoryImpl(gh<_i149.BookingDataSource>()),
+      () => _i612.BookingRepositoryImpl(
+        gh<_i149.BookingDataSource>(),
+        gh<_i549.BookingCacheLocalDataSource>(),
+      ),
     );
     gh.lazySingleton<_i838.FcmUtils>(
       () => _i838.FcmUtils(gh<_i594.NotificationHistoryUseCase>()),
@@ -182,12 +192,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i350.PitchRepository>(
       () => _i991.PitchRepositoryImpl(gh<_i149.PitchDataSource>()),
     );
-    gh.lazySingleton<_i119.VenueUseCase>(
-      () => _i119.VenueUseCase(
-        venueRepository: gh<_i771.VenueRepository>(),
-        pitchRepository: gh<_i350.PitchRepository>(),
-      ),
-    );
     gh.lazySingleton<_i924.SoftOtpRepository>(
       () => _i1039.SoftOtpRepositoryImpl(
         gh<_i149.SoftOtpDataSource>(),
@@ -196,6 +200,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i506.AuthRepository>(
       () => _i633.AuthRepositoryImpl(gh<_i149.AuthDataSource>()),
+    );
+    gh.lazySingleton<_i771.VenueRepository>(
+      () => _i725.VenueRepositoryImpl(
+        gh<_i149.VenueDataSource>(),
+        gh<_i576.VenueCacheLocalDataSource>(),
+      ),
     );
     gh.lazySingleton<_i687.AuthUseCase>(
       () => _i687.AuthUseCase(gh<_i506.AuthRepository>()),
@@ -213,15 +223,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i149.SoftOtpUseCase>(
       () => _i149.SoftOtpUseCase(gh<_i924.SoftOtpRepository>()),
     );
-    gh.lazySingleton<_i761.AppUseCase>(
-      () => _i761.AppUseCase(
-        auth: gh<_i761.AuthUseCase>(),
-        venues: gh<_i761.VenueUseCase>(),
-        bookings: gh<_i761.BookingUseCase>(),
-        realtime: gh<_i761.RealtimeUseCase>(),
-        softOtp: gh<_i761.SoftOtpUseCase>(),
-        notifications: gh<_i761.NotificationUseCase>(),
-        notificationHistory: gh<_i761.NotificationHistoryUseCase>(),
+    gh.lazySingleton<_i119.VenueUseCase>(
+      () => _i119.VenueUseCase(
+        venueRepository: gh<_i771.VenueRepository>(),
+        pitchRepository: gh<_i350.PitchRepository>(),
       ),
     );
     gh.lazySingleton<_i1009.AppRepository>(
@@ -234,6 +239,17 @@ extension GetItInjectableX on _i174.GetIt {
         softOtp: gh<_i1009.SoftOtpRepository>(),
         notifications: gh<_i1009.NotificationRepository>(),
         notificationHistory: gh<_i1009.NotificationHistoryRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i761.AppUseCase>(
+      () => _i761.AppUseCase(
+        auth: gh<_i761.AuthUseCase>(),
+        venues: gh<_i761.VenueUseCase>(),
+        bookings: gh<_i761.BookingUseCase>(),
+        realtime: gh<_i761.RealtimeUseCase>(),
+        softOtp: gh<_i761.SoftOtpUseCase>(),
+        notifications: gh<_i761.NotificationUseCase>(),
+        notificationHistory: gh<_i761.NotificationHistoryUseCase>(),
       ),
     );
     gh.factory<_i934.MyBookingsCubit>(
