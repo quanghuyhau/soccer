@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:soccer/di/di.dart';
@@ -23,6 +24,14 @@ class NotificationsScreen extends StatelessWidget {
             value: notificationsState,
             onRetry: () => context.read<NotificationsCubit>().load(),
             actions: [
+              if (kDebugMode)
+                IconButton(
+                  tooltip: 'Tạo test SQLite',
+                  onPressed: () => context
+                      .read<NotificationsCubit>()
+                      .createDebugNotification(),
+                  icon: const Icon(Icons.bug_report_outlined),
+                ),
               IconButton(
                 tooltip: 'Đánh dấu đã đọc',
                 onPressed: () =>

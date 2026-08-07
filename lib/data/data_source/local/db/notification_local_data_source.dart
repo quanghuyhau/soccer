@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -17,6 +18,7 @@ class NotificationLocalDataSource {
       notification.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+    debugPrint('SQLite notification saved: ${notification.id}');
   }
 
   Future<List<NotificationLocalModel>> getNotifications({
@@ -29,6 +31,7 @@ class NotificationLocalDataSource {
       limit: limit,
     );
 
+    debugPrint('SQLite notifications loaded: ${rows.length}');
     return rows.map(NotificationLocalModel.fromMap).toList();
   }
 

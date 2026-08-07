@@ -57,11 +57,13 @@ class FcmUtils {
         );
 
     FirebaseMessaging.onMessage.listen(_showForegroundNotification);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleFirebaseNotificationTap);
+    FirebaseMessaging.onMessageOpenedApp.listen(
+      (message) => _handleFirebaseNotificationTap(message),
+    );
 
     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) {
-      _handleFirebaseNotificationTap(initialMessage);
+      await _handleFirebaseNotificationTap(initialMessage);
     }
 
     _initialized = true;
@@ -152,7 +154,13 @@ class FcmUtils {
     );
   }
 
-  void _handleFirebaseNotificationTap(RemoteMessage message) {
+  Future<void> _handleFirebaseNotificationTap(RemoteMessage message) async {
+    await _saveNotification(
+      message,
+      title: message.notification?.title ?? _readString(message.data, 'title'),
+      body: message.notification?.body ?? _readString(message.data, 'body'),
+      isRead: true,
+    );
     debugPrint('FCM notification tapped: ${message.data}');
   }
 
@@ -164,6 +172,7 @@ class FcmUtils {
     RemoteMessage message, {
     String? title,
     String? body,
+    bool isRead = false,
   }) async {
     try {
       await _notificationHistoryUseCase.saveNotification(
@@ -180,9 +189,10 @@ class FcmUtils {
               _readString(message.data, 'booking_id'),
           payloadJson: jsonEncode(message.data),
           receivedAt: message.sentTime ?? DateTime.now(),
-          isRead: false,
+          isRead: isRead,
         ),
       );
+      debugPrint('FCM notification saved to SQLite: ${message.messageId}');
     } catch (error) {
       debugPrint('Save FCM notification failed: $error');
     }
