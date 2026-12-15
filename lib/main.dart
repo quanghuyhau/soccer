@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'src/app/app.dart';
+import 'app/app.dart';
+import 'core/di/injection.dart';
 
-void main() {
-  runApp(const ProviderScope(child: SoccerApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureDependencies();
+  runApp(const SoccerApp());
 }
