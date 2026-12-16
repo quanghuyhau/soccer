@@ -34,7 +34,7 @@ class AppConfig {
 
     const baseUrl = String.fromEnvironment(
       'API_BASE_URL',
-      defaultValue: 'https://api.example.com/v1',
+      defaultValue: 'https://www.thesportsdb.com/api/v1/json/3/',
     );
     const wsUrl = String.fromEnvironment('REALTIME_URL');
     const debugFlag = bool.fromEnvironment('DEBUG_TOOLS', defaultValue: true);

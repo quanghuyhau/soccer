@@ -5,6 +5,8 @@ class MatchEntity {
     required this.homeTeam,
     required this.awayTeam,
     required this.kickoffAt,
+    this.league = '',
+    this.status,
     this.homeScore,
     this.awayScore,
   });
@@ -13,6 +15,8 @@ class MatchEntity {
   final String homeTeam;
   final String awayTeam;
   final DateTime kickoffAt;
+  final String league;
+  final String? status;
   final int? homeScore;
   final int? awayScore;
 }
