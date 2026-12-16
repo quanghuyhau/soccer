@@ -1,7 +1,7 @@
-import '../../../../core/utils/result.dart';
+import '../../../../core/common/app_result.dart';
 import '../entities/match_entity.dart';
 
 /// Contract between Domain and Data layers for match schedules.
 abstract interface class MatchRepository {
-  Future<Result<List<MatchEntity>>> getMatches();
+  Future<AppResult<List<MatchEntity>>> getMatches();
 }

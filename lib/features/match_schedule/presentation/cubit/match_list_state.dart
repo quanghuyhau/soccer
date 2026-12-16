@@ -1,3 +1,4 @@
+import '../../../../core/ui/ui_error.dart';
 import '../../domain/entities/match_entity.dart';
 
 sealed class MatchListState {
@@ -18,6 +19,15 @@ final class MatchListLoaded extends MatchListState {
 }
 
 final class MatchListError extends MatchListState {
-  const MatchListError(this.message);
-  final String message;
+  const MatchListError(this.error);
+  final UiError error;
+}
+
+/// One-shot side effects for the match list screen.
+sealed class MatchListEffect {
+  const MatchListEffect();
+}
+
+final class MatchListSessionExpiredEffect extends MatchListEffect {
+  const MatchListSessionExpiredEffect();
 }

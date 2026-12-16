@@ -1,25 +1,34 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/logging/app_log.dart';
+import '../../../../core/ui/base_cubit.dart';
+import '../../../../core/ui/ui_error.dart';
 import '../../../../core/usecase/usecase.dart';
 import '../../domain/usecases/get_matches_usecase.dart';
 import 'match_list_state.dart';
 
+final _log = AppLog.withTag('MatchList');
+
 @injectable
-class MatchListCubit extends Cubit<MatchListState> {
+class MatchListCubit extends BaseCubit<MatchListState, MatchListEffect> {
   MatchListCubit(this._getMatchesUseCase) : super(const MatchListInitial());
 
   final GetMatchesUseCase _getMatchesUseCase;
 
   Future<void> loadMatches() async {
-    emit(const MatchListLoading());
+    safeEmit(const MatchListLoading());
+    _log.d(() => 'Loading match schedule');
 
     final result = await _getMatchesUseCase(const NoParams());
-    if (isClosed) return;
-
-    result.when(
-      success: (matches) => emit(MatchListLoaded(matches)),
-      failure: (failure) => emit(MatchListError(failure.message)),
+    result.fold(
+      onSuccess: (matches) => safeEmit(MatchListLoaded(matches)),
+      onFailure: (error) {
+        final uiError = error.toUiError();
+        if (uiError is UiSessionExpiredError) {
+          sendEffect(const MatchListSessionExpiredEffect());
+        }
+        safeEmit(MatchListError(uiError));
+      },
     );
   }
 }

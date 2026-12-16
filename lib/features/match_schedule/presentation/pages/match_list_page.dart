@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
-import '../../../../core/widgets/error_view.dart';
+import '../../../../core/ui/effect_listener.dart';
+import '../../../../core/ui/ui_error.dart';
+import '../../../../core/ui/widgets/error_view.dart';
 import '../cubit/match_list_cubit.dart';
 import '../cubit/match_list_state.dart';
 import '../widgets/match_card.dart';
@@ -14,7 +16,19 @@ class MatchListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<MatchListCubit>(
       create: (_) => sl<MatchListCubit>()..loadMatches(),
-      child: const _MatchListView(),
+      child: EffectListener<MatchListCubit, MatchListEffect>(
+        onEffect: (context, effect) {
+          switch (effect) {
+            case MatchListSessionExpiredEffect():
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(const UiSessionExpiredError().toMessage(context)),
+                ),
+              );
+          }
+        },
+        child: const _MatchListView(),
+      ),
     );
   }
 }
@@ -34,8 +48,8 @@ class _MatchListView extends StatelessWidget {
             MatchListInitial() || MatchListLoading() => const Center(
                 child: CircularProgressIndicator(),
               ),
-            MatchListError(:final message) => ErrorView(
-                message: message,
+            MatchListError(:final error) => ErrorView(
+                message: error.toMessage(context),
                 onRetry: () => context.read<MatchListCubit>().loadMatches(),
               ),
             MatchListLoaded(:final matches) when matches.isEmpty => const Center(

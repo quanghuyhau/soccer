@@ -1,7 +1,7 @@
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/common/app_result.dart';
 import '../../../../core/usecase/usecase.dart';
-import '../../../../core/utils/result.dart';
 import '../entities/match_entity.dart';
 import '../repositories/match_repository.dart';
 
@@ -12,7 +12,7 @@ class GetMatchesUseCase implements UseCase<List<MatchEntity>, NoParams> {
   final MatchRepository _repository;
 
   @override
-  Future<Result<List<MatchEntity>>> call(NoParams params) {
+  Future<AppResult<List<MatchEntity>>> call(NoParams params) {
     return _repository.getMatches();
   }
 }

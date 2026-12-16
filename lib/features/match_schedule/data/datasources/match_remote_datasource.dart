@@ -1,25 +1,30 @@
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/network/dio_client.dart';
+import '../../../../core/common/app_result.dart';
+import '../../../../core/network/api_client.dart';
 import '../models/match_model.dart';
 
 abstract interface class MatchRemoteDataSource {
-  Future<List<MatchModel>> getMatches();
+  Future<AppResult<List<MatchModel>>> getMatches();
 }
 
 @LazySingleton(as: MatchRemoteDataSource)
 class MatchRemoteDataSourceImpl implements MatchRemoteDataSource {
-  const MatchRemoteDataSourceImpl(this._client);
+  const MatchRemoteDataSourceImpl(this._apiClient);
 
-  final DioClient _client;
+  final ApiClient _apiClient;
 
   @override
-  Future<List<MatchModel>> getMatches() async {
-    final response = await _client.get<List<dynamic>>('/matches');
-    final items = response.data ?? const [];
-    return items
-        .whereType<Map<String, dynamic>>()
-        .map(MatchModel.fromJson)
-        .toList();
+  Future<AppResult<List<MatchModel>>> getMatches() {
+    return _apiClient.get<List<MatchModel>>(
+      'matches',
+      parser: (json) {
+        if (json is! List) return const [];
+        return json
+            .whereType<Map<String, dynamic>>()
+            .map(MatchModel.fromJson)
+            .toList(growable: false);
+      },
+    );
   }
 }
