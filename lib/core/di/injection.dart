@@ -49,6 +49,27 @@ abstract class RegisterModule {
             : null,
       );
 
+  /// Dedicated ApiClient for Fantasy Premier League public API so relative-path
+  /// isolation is preserved between different backend hosts.
+  @Named('fplApiClient')
+  @lazySingleton
+  ApiClient fplApiClient(AppConfig config) => ApiClient(
+        Dio(
+          BaseOptions(
+            baseUrl: 'https://fantasy.premierleague.com/api/',
+            connectTimeout: config.connectTimeout,
+            receiveTimeout: config.receiveTimeout,
+            sendTimeout: config.sendTimeout,
+            headers: const {
+              'Accept': 'application/json',
+            },
+          ),
+        ),
+        trafficRecorder: config.debugToolsEnabled
+            ? const DebugLogTrafficRecorder()
+            : null,
+      );
+
   @lazySingleton
   AppDataResetCoordinator dataResetCoordinator(
     SecurePreferenceStore securePreferenceStore,

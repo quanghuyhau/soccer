@@ -12,10 +12,8 @@ class MatchRepositoryImpl implements MatchRepository {
   final MatchRemoteDataSource _remoteDataSource;
 
   @override
-  Future<AppResult<List<MatchEntity>>> getMatches({
-    required String leagueId,
-  }) async {
-    final result = await _remoteDataSource.getMatches(leagueId: leagueId);
+  Future<AppResult<List<MatchEntity>>> getMatches() async {
+    final result = await _remoteDataSource.getMatches();
     return result.map(
       (models) => models.map((m) => m.toEntity()).toList(growable: false),
     );

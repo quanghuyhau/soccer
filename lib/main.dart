@@ -15,7 +15,7 @@ Future<void> main() async {
 
   // Install log sinks only when debug tools are enabled; empty list in production.
   AppLog.install(
-    config.debugToolsEnabled ? const [ConsoleLogSink()] : const [],
+    config.debugToolsEnabled ? [ConsoleLogSink()] : const [],
   );
 
   runApp(const SoccerApp());

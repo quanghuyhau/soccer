@@ -24,7 +24,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color success;
 
   static const light = AppColors(
-    brandPrimary: Color(0xFF1B8A4B),
+    brandPrimary: Color(0xFFDA291C),
     surface: Color(0xFFFFFFFF),
     surfaceVariant: Color(0xFFF5F7F6),
     textPrimary: Color(0xFF141816),
@@ -35,7 +35,7 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static const dark = AppColors(
-    brandPrimary: Color(0xFF39C172),
+    brandPrimary: Color(0xFFFF4B3E),
     surface: Color(0xFF121614),
     surfaceVariant: Color(0xFF1C2320),
     textPrimary: Color(0xFFF1F5F3),

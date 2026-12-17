@@ -1,4 +1,4 @@
-import 'dart:developer' as developer;
+import 'package:logger/logger.dart' as pkg_logger;
 
 enum LogLevel {
   verbose(500, 'V'),
@@ -23,10 +23,24 @@ abstract interface class LogSink {
   });
 }
 
-/// Development sink writing to dart:developer console.
+/// Development sink backed by `package:logger` (`PrettyPrinter`) for colored,
+/// easy-to-read console output (`logger.i`, `logger.d`, `logger.w`, `logger.e`).
 /// Never logs raw exception messages—only optional exception type names.
 class ConsoleLogSink implements LogSink {
-  const ConsoleLogSink();
+  ConsoleLogSink({pkg_logger.Logger? logger})
+      : _logger = logger ??
+            pkg_logger.Logger(
+              printer: pkg_logger.PrettyPrinter(
+                methodCount: 0,
+                errorMethodCount: 0,
+                lineLength: 100,
+                colors: true,
+                printEmojis: true,
+                dateTimeFormat: pkg_logger.DateTimeFormat.onlyTimeAndSinceStart,
+              ),
+            );
+
+  final pkg_logger.Logger _logger;
 
   @override
   void write({
@@ -35,11 +49,20 @@ class ConsoleLogSink implements LogSink {
     required String message,
     String? errorType,
   }) {
-    final suffix = errorType != null ? ' [$errorType]' : '';
-    developer.log(
-      '[${level.shortLabel}] $message$suffix',
-      name: tag,
-      level: level.priority,
-    );
+    final suffix = errorType != null ? '\nErrorType: $errorType' : '';
+    final payload = '[$tag] $message$suffix';
+
+    switch (level) {
+      case LogLevel.verbose:
+        _logger.t(payload);
+      case LogLevel.debug:
+        _logger.d(payload);
+      case LogLevel.info:
+        _logger.i(payload);
+      case LogLevel.warn:
+        _logger.w(payload);
+      case LogLevel.error:
+        _logger.e(payload);
+    }
   }
 }

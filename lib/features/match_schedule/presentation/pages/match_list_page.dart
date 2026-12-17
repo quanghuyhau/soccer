@@ -1,28 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/designsystem/app_dimens.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/ui/effect_listener.dart';
 import '../../../../core/ui/ui_error.dart';
 import '../../../../core/ui/widgets/error_view.dart';
+import '../../../player_stats/presentation/cubit/player_stats_cubit.dart';
+import '../../../player_stats/presentation/widgets/player_stats_tab.dart';
+import '../../domain/entities/match_entity.dart';
 import '../cubit/match_list_cubit.dart';
 import '../cubit/match_list_state.dart';
 import '../widgets/match_card.dart';
-
-const _leagues = [
-  (id: '4328', name: 'Premier League'),
-  (id: '4335', name: 'La Liga'),
-  (id: '4332', name: 'Serie A'),
-];
 
 class MatchListPage extends StatelessWidget {
   const MatchListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<MatchListCubit>(
-      create: (_) => sl<MatchListCubit>()..loadMatches(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<MatchListCubit>(
+          create: (_) => sl<MatchListCubit>()..loadMatches(),
+        ),
+        BlocProvider<PlayerStatsCubit>(
+          create: (_) => sl<PlayerStatsCubit>()..loadStats(),
+        ),
+      ],
       child: EffectListener<MatchListCubit, MatchListEffect>(
         onEffect: (context, effect) {
           switch (effect) {
@@ -46,81 +49,90 @@ class _MatchListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kết quả bóng đá'),
-      ),
-      body: Column(
-        children: [
-          _LeagueFilterBar(),
-          Expanded(
-            child: BlocBuilder<MatchListCubit, MatchListState>(
-              builder: (context, state) {
-                return switch (state) {
-                  MatchListInitial() || MatchListLoading() => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                  MatchListError(:final error) => ErrorView(
-                      message: error.toMessage(context),
-                      onRetry: () =>
-                          context.read<MatchListCubit>().loadMatches(),
-                    ),
-                  MatchListLoaded(:final matches) when matches.isEmpty =>
-                    const Center(
-                      child: Text('Chưa có trận đấu nào.'),
-                    ),
-                  MatchListLoaded(:final matches) => RefreshIndicator(
-                      onRefresh: () =>
-                          context.read<MatchListCubit>().loadMatches(),
-                      child: ListView.builder(
-                        itemCount: matches.length,
-                        itemBuilder: (context, index) =>
-                            MatchCard(match: matches[index]),
-                      ),
-                    ),
-                };
-              },
-            ),
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Manchester United'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'Lịch thi đấu'),
+              Tab(text: 'Kết quả'),
+              Tab(text: 'Thống kê'),
+            ],
           ),
-        ],
+        ),
+        body: TabBarView(
+          children: [
+            _ScheduleTab(showFinished: false),
+            _ScheduleTab(showFinished: true),
+            const PlayerStatsTab(),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _LeagueFilterBar extends StatelessWidget {
+class _ScheduleTab extends StatelessWidget {
+  const _ScheduleTab({required this.showFinished});
+
+  final bool showFinished;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<MatchListCubit, MatchListState>(
-      builder: (context, _) {
-        final selectedId = context.read<MatchListCubit>().selectedLeagueId;
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: _leagues.map((league) {
-              final isSelected = league.id == selectedId;
-              return Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: ChoiceChip(
-                  label: Text(league.name),
-                  selected: isSelected,
-                  onSelected: (_) {
-                    if (!isSelected) {
-                      context
-                          .read<MatchListCubit>()
-                          .loadMatches(leagueId: league.id);
-                    }
-                  },
-                ),
-              );
-            }).toList(),
-          ),
-        );
+      builder: (context, state) {
+        return switch (state) {
+          MatchListInitial() || MatchListLoading() => const Center(
+              child: CircularProgressIndicator(),
+            ),
+          MatchListError(:final error) => ErrorView(
+              message: error.toMessage(context),
+              onRetry: () => context.read<MatchListCubit>().loadMatches(),
+            ),
+          MatchListLoaded(:final matches) => _MatchTabList(
+              matches: _filterAndSort(matches),
+              emptyText: showFinished
+                  ? 'Chưa có kết quả trận đấu nào trong mùa này.'
+                  : 'Chưa có lịch thi đấu sắp tới của Manchester United.',
+            ),
+        };
       },
+    );
+  }
+
+  List<MatchEntity> _filterAndSort(List<MatchEntity> matches) {
+    if (showFinished) {
+      return matches.where((m) => m.status == MatchStatus.finished).toList()
+        ..sort((a, b) => b.kickoffAt.compareTo(a.kickoffAt));
+    }
+    return matches.where((m) => m.status != MatchStatus.finished).toList()
+      ..sort((a, b) => a.kickoffAt.compareTo(b.kickoffAt));
+  }
+}
+
+class _MatchTabList extends StatelessWidget {
+  const _MatchTabList({
+    required this.matches,
+    required this.emptyText,
+  });
+
+  final List<MatchEntity> matches;
+  final String emptyText;
+
+  @override
+  Widget build(BuildContext context) {
+    if (matches.isEmpty) {
+      return Center(child: Text(emptyText));
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<MatchListCubit>().loadMatches(),
+      child: ListView.builder(
+        itemCount: matches.length,
+        itemBuilder: (context, index) => MatchCard(match: matches[index]),
+      ),
     );
   }
 }

@@ -15,35 +15,45 @@ class _FakeMatchRepository implements MatchRepository {
   final AppResult<List<MatchEntity>> _result;
 
   @override
-  Future<AppResult<List<MatchEntity>>> getMatches({
-    required String leagueId,
-  }) async =>
-      _result;
+  Future<AppResult<List<MatchEntity>>> getMatches() async => _result;
 }
 
 void main() {
   group('MatchModel', () {
-    test('parses TheSportsDB JSON with string-encoded scores', () {
+    test('parses football-data.org v4 Manchester United match JSON', () {
       final model = MatchModel.fromJson({
-        'idEvent': '1032723',
-        'strLeague': 'English Premier League',
-        'strHomeTeam': 'Aston Villa',
-        'strAwayTeam': 'Liverpool',
-        'intHomeScore': '7',
-        'intAwayScore': '2',
-        'dateEvent': '2020-10-04',
-        'strTime': '18:15:00',
-        'strStatus': 'FT',
+        'id': 497410,
+        'utcDate': '2026-12-12T15:00:00Z',
+        'status': 'FINISHED',
+        'matchday': 16,
+        'competition': {'name': 'Premier League'},
+        'homeTeam': {
+          'id': 66,
+          'name': 'Manchester United FC',
+          'shortName': 'Man United',
+          'crest': 'https://crests.football-data.org/66.png',
+        },
+        'awayTeam': {
+          'id': 64,
+          'name': 'Liverpool FC',
+          'shortName': 'Liverpool',
+          'crest': 'https://crests.football-data.org/64.png',
+        },
+        'score': {
+          'fullTime': {'home': 2, 'away': 1},
+        },
       });
 
       final entity = model.toEntity();
-      expect(entity.id, '1032723');
-      expect(entity.league, 'English Premier League');
-      expect(entity.homeTeam, 'Aston Villa');
+      expect(entity.id, '497410');
+      expect(entity.league, 'Premier League • Vòng 16');
+      expect(entity.homeTeam, 'Man United');
       expect(entity.awayTeam, 'Liverpool');
-      expect(entity.homeScore, 7);
-      expect(entity.awayScore, 2);
-      expect(entity.status, 'FT');
+      expect(entity.homeScore, 2);
+      expect(entity.awayScore, 1);
+      expect(entity.status, MatchStatus.finished);
+      expect(entity.statusDetail, 'FT');
+      expect(entity.homeLogoUrl, 'https://crests.football-data.org/66.png');
     });
   });
 
@@ -52,12 +62,10 @@ void main() {
       final matches = [
         MatchEntity(
           id: '1',
-          homeTeam: 'Arsenal',
-          awayTeam: 'Chelsea',
+          homeTeam: 'Man United',
+          awayTeam: 'Arsenal',
           kickoffAt: DateTime(2026, 12, 20, 20),
-          league: 'English Premier League',
-          homeScore: 2,
-          awayScore: 1,
+          status: MatchStatus.scheduled,
         ),
       ];
       final cubit = MatchListCubit(
@@ -67,7 +75,7 @@ void main() {
       final states = <MatchListState>[];
       final sub = cubit.stream.listen(states.add);
 
-      await cubit.loadMatches(leagueId: '4328');
+      await cubit.loadMatches();
       await Future<void>.delayed(Duration.zero);
 
       expect(states, [

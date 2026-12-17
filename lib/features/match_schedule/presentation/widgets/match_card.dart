@@ -9,15 +9,34 @@ class MatchCard extends StatelessWidget {
 
   final MatchEntity match;
 
+  bool _isManUtd(String name) {
+    final lower = name.toLowerCase();
+    return lower.contains('manchester united') || lower.contains('man united');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scoreText = (match.homeScore != null && match.awayScore != null)
-        ? '${match.homeScore} - ${match.awayScore}'
-        : 'vs';
+    final kickoff = match.kickoffAt;
     final dateText =
-        '${match.kickoffAt.day.toString().padLeft(2, '0')}/'
-        '${match.kickoffAt.month.toString().padLeft(2, '0')}/'
-        '${match.kickoffAt.year}';
+        '${kickoff.day.toString().padLeft(2, '0')}/'
+        '${kickoff.month.toString().padLeft(2, '0')}/'
+        '${kickoff.year}';
+    final timeText =
+        '${kickoff.hour.toString().padLeft(2, '0')}:'
+        '${kickoff.minute.toString().padLeft(2, '0')}';
+
+    final centerText = switch (match.status) {
+      MatchStatus.finished || MatchStatus.live
+          when match.homeScore != null && match.awayScore != null =>
+        '${match.homeScore} - ${match.awayScore}',
+      _ => timeText,
+    };
+
+    final statusBadge = switch (match.status) {
+      MatchStatus.live => 'LIVE',
+      MatchStatus.finished => match.statusDetail ?? 'FT',
+      MatchStatus.scheduled => dateText,
+    };
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -31,18 +50,27 @@ class MatchCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  match.league,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: context.appColors.textSecondary,
-                      ),
+                Flexible(
+                  child: Text(
+                    match.league,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: context.appColors.textSecondary,
+                        ),
+                  ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
-                  match.status != null && match.status!.isNotEmpty
-                      ? '$dateText • ${match.status}'
-                      : dateText,
+                  match.status == MatchStatus.finished
+                      ? '$dateText • $statusBadge'
+                      : statusBadge,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: context.appColors.textSecondary,
+                        color: match.status == MatchStatus.live
+                            ? context.appColors.error
+                            : context.appColors.textSecondary,
+                        fontWeight: match.status == MatchStatus.live
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                 ),
               ],
@@ -51,16 +79,16 @@ class MatchCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    match.homeTeam,
-                    textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.titleMedium,
+                  child: _TeamColumn(
+                    name: match.homeTeam,
+                    logoUrl: match.homeLogoUrl,
+                    highlight: _isManUtd(match.homeTeam),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   child: Text(
-                    scoreText,
+                    centerText,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: context.appColors.brandPrimary,
@@ -68,16 +96,69 @@ class MatchCard extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Text(
-                    match.awayTeam,
-                    style: Theme.of(context).textTheme.titleMedium,
+                  child: _TeamColumn(
+                    name: match.awayTeam,
+                    logoUrl: match.awayLogoUrl,
+                    highlight: _isManUtd(match.awayTeam),
                   ),
                 ),
               ],
             ),
+            if (match.venue != null && match.venue!.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                match.venue!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.appColors.textSecondary,
+                    ),
+              ),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TeamColumn extends StatelessWidget {
+  const _TeamColumn({
+    required this.name,
+    required this.logoUrl,
+    required this.highlight,
+  });
+
+  final String name;
+  final String? logoUrl;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (logoUrl != null)
+          Image.network(
+            logoUrl!,
+            width: 32,
+            height: 32,
+            errorBuilder: (_, __, ___) =>
+                const Icon(Icons.shield_outlined, size: 32),
+          )
+        else
+          const Icon(Icons.shield_outlined, size: 32),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          name,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: highlight ? FontWeight.bold : FontWeight.normal,
+              ),
+        ),
+      ],
     );
   }
 }

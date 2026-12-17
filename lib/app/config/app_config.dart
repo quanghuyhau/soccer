@@ -7,6 +7,7 @@ class AppConfig {
     required this.environment,
     required this.apiBaseUrl,
     required this.debugToolsEnabled,
+    this.footballDataToken = '',
     this.realtimeUrl,
     this.connectTimeout = const Duration(seconds: 10),
     this.receiveTimeout = const Duration(seconds: 30),
@@ -34,7 +35,11 @@ class AppConfig {
 
     const baseUrl = String.fromEnvironment(
       'API_BASE_URL',
-      defaultValue: 'https://www.thesportsdb.com/api/v1/json/3/',
+      defaultValue: 'https://api.football-data.org/v4/',
+    );
+    const footballToken = String.fromEnvironment(
+      'FOOTBALL_DATA_TOKEN',
+      defaultValue: 'be48ec025c594e879cf5baebc744491a',
     );
     const wsUrl = String.fromEnvironment('REALTIME_URL');
     const debugFlag = bool.fromEnvironment('DEBUG_TOOLS', defaultValue: true);
@@ -42,6 +47,7 @@ class AppConfig {
     return AppConfig(
       environment: env,
       apiBaseUrl: baseUrl,
+      footballDataToken: footballToken,
       realtimeUrl: wsUrl.isEmpty ? null : wsUrl,
       debugToolsEnabled: env.isProduction ? false : debugFlag,
     );
@@ -49,6 +55,7 @@ class AppConfig {
 
   final AppEnvironment environment;
   final String apiBaseUrl;
+  final String footballDataToken;
   final String? realtimeUrl;
   final bool debugToolsEnabled;
   final Duration connectTimeout;
