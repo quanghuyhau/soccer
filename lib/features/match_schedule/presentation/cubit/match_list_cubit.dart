@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/logging/app_log.dart';
 import '../../../../core/ui/base_cubit.dart';
 import '../../../../core/ui/ui_error.dart';
-import '../../../../core/usecase/usecase.dart';
 import '../../domain/usecases/get_matches_usecase.dart';
 import 'match_list_state.dart';
 
@@ -19,7 +18,7 @@ class MatchListCubit extends BaseCubit<MatchListState, MatchListEffect> {
     safeEmit(const MatchListLoading());
     _log.d(() => 'Loading Manchester United schedule & results');
 
-    final result = await _getMatchesUseCase(const NoParams());
+    final result = await _getMatchesUseCase.execute();
     result.fold(
       onSuccess: (matches) => safeEmit(MatchListLoaded(matches)),
       onFailure: (error) {

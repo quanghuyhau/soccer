@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../common/app_error.dart';
@@ -24,9 +26,11 @@ class ApiClient {
     BearerTokenSource? tokenSource,
     RequestSigner? requestSigner,
     HttpTrafficRecorder? trafficRecorder,
+    bool includeRawSecretsInCurl = false,
   })  : _tokenRefresher =
             tokenSource != null ? SingleFlightTokenRefresher(tokenSource) : null,
-        _trafficRecorder = trafficRecorder {
+        _trafficRecorder = trafficRecorder,
+        _includeRawSecretsInCurl = includeRawSecretsInCurl {
     _dio.interceptors.add(RetryInterceptor(dio: _dio));
     if (requestSigner != null) {
       _dio.interceptors.add(SigningInterceptor(requestSigner));
@@ -36,6 +40,7 @@ class ApiClient {
   final Dio _dio;
   final SingleFlightTokenRefresher? _tokenRefresher;
   final HttpTrafficRecorder? _trafficRecorder;
+  final bool _includeRawSecretsInCurl;
 
   static const Set<String> _reservedHeaderNames = {
     'authorization',
@@ -337,11 +342,23 @@ class ApiClient {
       prettyPrint: true,
     );
 
+    final curlUrl =
+        _includeRawSecretsInCurl ? requestOptions.uri.toString() : maskedUrl;
+    final curlHeaders = _includeRawSecretsInCurl
+        ? {
+            for (final entry in requestOptions.headers.entries)
+              entry.key: entry.value?.toString() ?? '',
+          }
+        : maskedHeaders;
+    final curlBody = _includeRawSecretsInCurl
+        ? _encodeRawBody(requestOptions.data)
+        : compactRequestBody;
+
     final curl = CurlBuilder.build(
       method: requestOptions.method,
-      maskedUrl: maskedUrl,
-      maskedHeaders: maskedHeaders,
-      maskedBody: compactRequestBody,
+      maskedUrl: curlUrl,
+      maskedHeaders: curlHeaders,
+      maskedBody: curlBody,
     );
 
     recorder.record(
@@ -357,6 +374,18 @@ class ApiClient {
         errorType: errorType,
       ),
     );
+  }
+
+  String? _encodeRawBody(Object? body) {
+    if (body == null) return null;
+    if (body is String) {
+      final trimmed = body.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    }
+    if (body is Map || body is List) {
+      return jsonEncode(body);
+    }
+    return body.toString();
   }
 
   AppError _mapDioException(DioException e) {

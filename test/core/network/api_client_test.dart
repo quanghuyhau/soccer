@@ -128,5 +128,44 @@ void main() {
         expect(entry.curlCommand, isNot(contains('fresh-token')));
       }
     });
+
+    test('includes raw token in cURL when includeRawSecretsInCurl is enabled',
+        () async {
+      final recorder = _CapturingRecorder();
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com/v4/'))
+        ..httpClientAdapter = _FakeAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({'matches': []}),
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['application/json'],
+            },
+          );
+        });
+
+      final client = ApiClient(
+        dio,
+        trafficRecorder: recorder,
+        includeRawSecretsInCurl: true,
+      );
+
+      final result = await client.get<Map<String, dynamic>>(
+        'teams/66/matches',
+        headers: const {'X-Auth-Token': 'real-api-token-123'},
+        authenticated: false,
+        parser: (json) => json! as Map<String, dynamic>,
+      );
+
+      expect(result, isA<Success<Map<String, dynamic>>>());
+      expect(recorder.entries, hasLength(1));
+      expect(
+        recorder.entries.single.curlCommand,
+        contains("-H 'X-Auth-Token: real-api-token-123'"),
+      );
+      expect(
+        recorder.entries.single.maskedHeaders['X-Auth-Token'],
+        '***REDACTED***',
+      );
+    });
   });
 }

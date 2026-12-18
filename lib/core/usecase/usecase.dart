@@ -1,11 +1,11 @@
 import '../common/app_result.dart';
 
-/// Base contract for all domain use cases.
+/// Base contract for domain use cases that require input [Params].
 abstract interface class UseCase<T, Params> {
-  Future<AppResult<T>> call(Params params);
+  Future<AppResult<T>> execute(Params params);
 }
 
-/// Marker class for use cases that do not require input parameters.
-final class NoParams {
-  const NoParams();
+/// Base contract for domain use cases that take no input parameters.
+abstract interface class NoParamsUseCase<T> {
+  Future<AppResult<T>> execute();
 }

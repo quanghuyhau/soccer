@@ -9,8 +9,7 @@ abstract interface class MatchRemoteDataSource {
   Future<AppResult<List<MatchModel>>> getMatches();
 }
 
-/// Fetches full-season schedule & results for Manchester United
-/// (football-data.org v4 Team ID: 66).
+
 @LazySingleton(as: MatchRemoteDataSource)
 class MatchRemoteDataSourceImpl implements MatchRemoteDataSource {
   const MatchRemoteDataSourceImpl(this._apiClient, this._config);

@@ -47,6 +47,7 @@ abstract class RegisterModule {
         trafficRecorder: config.debugToolsEnabled
             ? const DebugLogTrafficRecorder()
             : null,
+        includeRawSecretsInCurl: config.debugToolsEnabled,
       );
 
   /// Dedicated ApiClient for Fantasy Premier League public API so relative-path
@@ -68,6 +69,7 @@ abstract class RegisterModule {
         trafficRecorder: config.debugToolsEnabled
             ? const DebugLogTrafficRecorder()
             : null,
+        includeRawSecretsInCurl: config.debugToolsEnabled,
       );
 
   @lazySingleton

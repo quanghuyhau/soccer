@@ -7,13 +7,13 @@ import '../repositories/player_stats_repository.dart';
 
 @lazySingleton
 class GetManUtdPlayerStatsUseCase
-    implements UseCase<List<PlayerStatEntity>, NoParams> {
+    implements NoParamsUseCase<List<PlayerStatEntity>> {
   const GetManUtdPlayerStatsUseCase(this._repository);
 
   final PlayerStatsRepository _repository;
 
   @override
-  Future<AppResult<List<PlayerStatEntity>>> call(NoParams params) {
+  Future<AppResult<List<PlayerStatEntity>>> execute() {
     return _repository.getManUtdPlayerStats();
   }
 }

@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/logging/app_log.dart';
 import '../../../../core/ui/base_cubit.dart';
 import '../../../../core/ui/ui_error.dart';
-import '../../../../core/usecase/usecase.dart';
 import '../../domain/entities/player_stat_entity.dart';
 import '../../domain/usecases/get_man_utd_player_stats_usecase.dart';
 import 'player_stats_state.dart';
@@ -23,7 +22,7 @@ class PlayerStatsCubit extends BaseCubit<PlayerStatsState, PlayerStatsEffect> {
     safeEmit(const PlayerStatsLoading());
     _log.d(() => 'Loading Manchester United player statistics');
 
-    final result = await _getStatsUseCase(const NoParams());
+    final result = await _getStatsUseCase.execute();
     result.fold(
       onSuccess: (players) {
         _rawPlayers = players;

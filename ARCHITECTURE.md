@@ -78,7 +78,7 @@ lib/
 │   │   ├── injection.dart                      # @InjectableInit + RegisterModule (AppConfig, Dio, ApiClient, fplApiClient...)
 │   │   └── injection.config.dart               # File gen tự động bởi build_runner (không sửa tay)
 │   ├── usecase/
-│   │   └── usecase.dart                        # Base UseCase<T, Params> & NoParams
+│   │   └── usecase.dart                        # Base UseCase<T, Params> & NoParamsUseCase<T> (hàm execute)
 │   ├── designsystem/
 │   │   ├── app_theme.dart                      # AppColors (ThemeExtension Light/Dark) + AppTheme
 │   │   └── app_dimens.dart                     # AppSpacing, AppRadius, AppTouch (48dp)
@@ -136,7 +136,7 @@ MatchListPage mở lên
   └─► BlocProvider tạo sl<PlayerStatsCubit>()..loadStats()
         └─► PlayerStatsCubit.loadStats()
               1. safeEmit(PlayerStatsLoading())  ──► UI hiện loading
-              2. await GetManUtdPlayerStatsUseCase(NoParams())
+              2. await GetManUtdPlayerStatsUseCase.execute()
                     └─► PlayerStatsRepository (interface ở Domain)
                           └─► PlayerStatsRepositoryImpl (Data)
                                 └─► PlayerStatsRemoteDataSourceImpl
