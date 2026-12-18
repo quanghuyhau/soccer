@@ -24,9 +24,10 @@ App tuân theo **Clean Architecture (3 tầng: Presentation – Domain – Data)
 
 | Mảng | Công nghệ / Giải pháp |
 |---|---|
-| State Management | `flutter_bloc` (`BaseCubit<State, Effect>` + `EffectListener`) |
+| State Management | `flutter_bloc` (`BaseCubit<State, Effect>` + `EffectListener` + `BasePage`) |
+| Điều hướng (Router) | `go_router` (`AppRoutes` + `AppRouter` + `AppNavigator` + `rootNavigatorKey`) |
 | Dependency Injection | `get_it` + `injectable` + `build_runner` (compile-time code gen) |
-| Networking | `dio` bọc trong `ApiClient` (relative path, single-flight 401, Retry → Signing) |
+| Networking | `dio` bọc trong `ApiClient` + `ApiEndpoints` (relative path, single-flight 401, Retry → Signing) |
 | Bảo mật lưu trữ | `flutter_secure_storage` bọc qua `SecurePreferenceStore` + `SecureKey<T>` |
 | Logging & HTTP Debug | `AppLog` (lazy lambda) + `ConsoleLogSink` (`logger: ^2.8.0`) + `TrafficMasking` + `CurlBuilder` |
 | Error Handling | Dart 3 `sealed class`: `AppResult<T>`, `AppError`, `UiError` |
@@ -47,14 +48,18 @@ App tuân theo **Clean Architecture (3 tầng: Presentation – Domain – Data)
 lib/
 ├── main.dart                                   # Entry point: DI, validate AppConfig, cài AppLog
 ├── app/
-│   ├── app.dart                                # SoccerApp (MaterialApp + AppTheme Light/Dark)
+│   ├── app.dart                                # SoccerApp (MaterialApp.router + AppTheme + GlobalErrorBus listener)
+│   ├── router/
+│   │   ├── app_routes.dart                     # Khai báo tập trung tên & path mọi route
+│   │   └── app_router.dart                     # GoRouter + rootNavigatorKey + AppNavigator helper
 │   └── config/
 │       ├── app_environment.dart                # Enum sit | uat | pilot | production
 │       └── app_config.dart                     # Đọc --dart-define & validate https/wss ngay khi mở app
 ├── core/
 │   ├── common/
 │   │   ├── app_error.dart                      # Sealed AppError (Network, Timeout, Http, Unauthorized, Storage, Corrupted, Unknown)
-│   │   └── app_result.dart                     # Sealed AppResult<T> (Success, Failure, map, flatMap, fold)
+│   │   ├── app_result.dart                     # Sealed AppResult<T> (Success, Failure, map, flatMap, fold)
+│   │   └── global_error_bus.dart               # Bắt tập trung lỗi toàn cục (401, 503 bảo trì, 426 force update)
 │   ├── logging/
 │   │   ├── app_log.dart                        # AppLog + Logger (lazy lambda)
 │   │   └── log_sink.dart                       # LogSink interface + ConsoleLogSink (package:logger ^2.8.0)
@@ -64,12 +69,15 @@ lib/
 │   │   ├── secure_key.dart                     # Khóa có kiểu (string, int, bool, double) kèm typeTag
 │   │   └── secure_preference_store.dart        # Interface + FlutterSecurePreferenceStore (cài DataResetter)
 │   ├── network/
+│   │   ├── api_endpoints.dart                  # Tập trung toàn bộ relative path endpoint của app
 │   │   ├── api_client.dart                     # Cửa duy nhất gọi HTTP: relative path, 401 single-flight, map AppError
 │   │   ├── bearer_token_source.dart            # BearerToken (ẩn khi toString) + SingleFlightTokenRefresher
 │   │   ├── request_signer.dart                 # Interface RequestSigner + RequestSigning (none/full/fields)
 │   │   ├── interceptors/
-│   │   │   ├── retry_interceptor.dart          # Vòng ngoài: retry 429 & 5xx/mạng (GET/PUT/DELETE hoặc có Idempotency-Key)
-│   │   │   └── signing_interceptor.dart        # Vòng trong: ký timestamp + nonce mới ở mỗi lần gửi thật
+│   │   │   ├── auth_interceptor.dart           # Vòng 1: gắn Bearer token + single-flight 401 refresh (retry 1 lần)
+│   │   │   ├── retry_interceptor.dart          # Vòng 2: retry 429 & 5xx/mạng (GET/PUT/DELETE hoặc có Idempotency-Key)
+│   │   │   ├── signing_interceptor.dart        # Vòng 3: ký timestamp + nonce mới ở mỗi lần gửi thật
+│   │   │   └── logging_interceptor.dart        # Vòng 4: đo thời gian, mask dữ liệu, dựng cURL & đẩy HttpTrafficRecorder
 │   │   └── recorder/
 │   │       ├── traffic_masking.dart            # Che header/URL/JSON nhạy cảm trước khi cắt độ dài
 │   │       ├── curl_builder.dart               # Sinh cURL 1 dòng chuẩn Postman
@@ -84,10 +92,13 @@ lib/
 │   │   └── app_dimens.dart                     # AppSpacing, AppRadius, AppTouch (48dp)
 │   └── ui/
 │       ├── base_cubit.dart                     # BaseCubit<State, Effect>: safeEmit + sendEffect
+│       ├── base_page.dart                      # BasePage gom BlocProvider + EffectListener
 │       ├── effect_listener.dart                # Widget thu one-shot Effect ở màn hình
 │       ├── ui_error.dart                       # Sealed UiError + AppError.toUiError() + UiError.toMessage(context)
 │       └── widgets/
-│           └── error_view.dart                 # Màn hình lỗi chung có nút Thử lại
+│           ├── empty_view.dart                 # Màn hình rỗng dùng chung
+│           ├── error_view.dart                 # Màn hình lỗi chung có nút Thử lại
+│           └── loading_view.dart               # Vòng xoay loading dùng chung
 └── features/
     ├── match_schedule/                         # Tab Lịch thi đấu & Kết quả MU (football-data.org v4)
     │   ├── domain/ (entities, repositories, usecases)

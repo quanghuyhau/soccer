@@ -5,9 +5,14 @@ import '../../../../core/designsystem/app_theme.dart';
 import '../../domain/entities/match_entity.dart';
 
 class MatchCard extends StatelessWidget {
-  const MatchCard({super.key, required this.match});
+  const MatchCard({
+    super.key,
+    required this.match,
+    this.onTap,
+  });
 
   final MatchEntity match;
+  final VoidCallback? onTap;
 
   bool _isManUtd(String name) {
     final lower = name.toLowerCase();
@@ -43,8 +48,11 @@ class MatchCard extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.sm,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
             Row(
@@ -116,6 +124,7 @@ class MatchCard extends StatelessWidget {
               ),
             ],
           ],
+        ),
         ),
       ),
     );

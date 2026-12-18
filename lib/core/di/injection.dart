@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app/config/app_config.dart';
+import '../common/global_error_bus.dart';
 import '../domain/data_resetter.dart';
 import '../network/api_client.dart';
 import '../network/recorder/http_traffic_recorder.dart';
@@ -42,8 +43,14 @@ abstract class RegisterModule {
       );
 
   @lazySingleton
-  ApiClient apiClient(Dio dio, AppConfig config) => ApiClient(
+  ApiClient apiClient(
+    Dio dio,
+    AppConfig config,
+    GlobalErrorBus globalErrorBus,
+  ) =>
+      ApiClient(
         dio,
+        globalErrorBus: globalErrorBus,
         trafficRecorder: config.debugToolsEnabled
             ? const DebugLogTrafficRecorder()
             : null,
@@ -54,7 +61,11 @@ abstract class RegisterModule {
   /// isolation is preserved between different backend hosts.
   @Named('fplApiClient')
   @lazySingleton
-  ApiClient fplApiClient(AppConfig config) => ApiClient(
+  ApiClient fplApiClient(
+    AppConfig config,
+    GlobalErrorBus globalErrorBus,
+  ) =>
+      ApiClient(
         Dio(
           BaseOptions(
             baseUrl: 'https://fantasy.premierleague.com/api/',
@@ -66,6 +77,7 @@ abstract class RegisterModule {
             },
           ),
         ),
+        globalErrorBus: globalErrorBus,
         trafficRecorder: config.debugToolsEnabled
             ? const DebugLogTrafficRecorder()
             : null,

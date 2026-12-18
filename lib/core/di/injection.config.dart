@@ -14,6 +14,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:soccer/app/config/app_config.dart' as _i198;
+import 'package:soccer/core/common/global_error_bus.dart' as _i232;
 import 'package:soccer/core/di/injection.dart' as _i400;
 import 'package:soccer/core/domain/data_resetter.dart' as _i334;
 import 'package:soccer/core/network/api_client.dart' as _i75;
@@ -47,13 +48,10 @@ extension GetItInjectableX on _i174.GetIt {
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
+    gh.lazySingleton<_i232.GlobalErrorBus>(() => _i232.GlobalErrorBus());
     gh.lazySingleton<_i198.AppConfig>(() => registerModule.appConfig);
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => registerModule.secureStorage,
-    );
-    gh.lazySingleton<_i75.ApiClient>(
-      () => registerModule.fplApiClient(gh<_i198.AppConfig>()),
-      instanceName: 'fplApiClient',
     );
     gh.lazySingleton<_i361.Dio>(
       () => registerModule.dio(gh<_i198.AppConfig>()),
@@ -62,13 +60,24 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i269.FlutterSecurePreferenceStore(gh<_i558.FlutterSecureStorage>()),
     );
-    gh.lazySingleton<_i75.ApiClient>(
-      () => registerModule.apiClient(gh<_i361.Dio>(), gh<_i198.AppConfig>()),
-    );
     gh.lazySingleton<_i334.AppDataResetCoordinator>(
       () => registerModule.dataResetCoordinator(
         gh<_i269.SecurePreferenceStore>(),
       ),
+    );
+    gh.lazySingleton<_i75.ApiClient>(
+      () => registerModule.apiClient(
+        gh<_i361.Dio>(),
+        gh<_i198.AppConfig>(),
+        gh<_i232.GlobalErrorBus>(),
+      ),
+    );
+    gh.lazySingleton<_i75.ApiClient>(
+      () => registerModule.fplApiClient(
+        gh<_i198.AppConfig>(),
+        gh<_i232.GlobalErrorBus>(),
+      ),
+      instanceName: 'fplApiClient',
     );
     gh.lazySingleton<_i634.MatchRemoteDataSource>(
       () => _i634.MatchRemoteDataSourceImpl(

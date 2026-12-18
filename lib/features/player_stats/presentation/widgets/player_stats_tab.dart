@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/designsystem/app_dimens.dart';
 import '../../../../core/designsystem/app_theme.dart';
 import '../../../../core/ui/ui_error.dart';
+import '../../../../core/ui/widgets/empty_view.dart';
 import '../../../../core/ui/widgets/error_view.dart';
+import '../../../../core/ui/widgets/loading_view.dart';
 import '../../domain/entities/player_stat_entity.dart';
 import '../cubit/player_stats_cubit.dart';
 import '../cubit/player_stats_state.dart';
@@ -17,9 +19,7 @@ class PlayerStatsTab extends StatelessWidget {
     return BlocBuilder<PlayerStatsCubit, PlayerStatsState>(
       builder: (context, state) {
         return switch (state) {
-          PlayerStatsInitial() || PlayerStatsLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+          PlayerStatsInitial() || PlayerStatsLoading() => const LoadingView(),
           PlayerStatsError(:final error) => ErrorView(
               message: error.toMessage(context),
               onRetry: () => context.read<PlayerStatsCubit>().loadStats(),
@@ -29,8 +29,8 @@ class PlayerStatsTab extends StatelessWidget {
                 _SortBar(selected: sortBy),
                 Expanded(
                   child: players.isEmpty
-                      ? const Center(
-                          child: Text('Chưa có dữ liệu thống kê cầu thủ MU.'),
+                      ? const EmptyView(
+                          message: 'Chưa có dữ liệu thống kê cầu thủ MU.',
                         )
                       : RefreshIndicator(
                           onRefresh: () =>

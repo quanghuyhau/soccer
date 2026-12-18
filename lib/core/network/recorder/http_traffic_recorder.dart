@@ -46,7 +46,7 @@ class DebugLogTrafficRecorder implements HttpTrafficRecorder {
   }
 
   void _logCurl(HttpTrafficEntry entry) {
-    _httpLog.w(() => '${entry.curlCommand}');
+    _httpLog.w(() => entry.curlCommand);
   }
 
   void _logRequest(HttpTrafficEntry entry) {

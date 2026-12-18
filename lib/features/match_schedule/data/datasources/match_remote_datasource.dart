@@ -3,12 +3,12 @@ import 'package:injectable/injectable.dart';
 import '../../../../app/config/app_config.dart';
 import '../../../../core/common/app_result.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
 import '../models/match_model.dart';
 
 abstract interface class MatchRemoteDataSource {
   Future<AppResult<List<MatchModel>>> getMatches();
 }
-
 
 @LazySingleton(as: MatchRemoteDataSource)
 class MatchRemoteDataSourceImpl implements MatchRemoteDataSource {
@@ -17,13 +17,11 @@ class MatchRemoteDataSourceImpl implements MatchRemoteDataSource {
   final ApiClient _apiClient;
   final AppConfig _config;
 
-  static const String _manUtdMatchesPath = 'teams/66/matches';
-
   @override
   Future<AppResult<List<MatchModel>>> getMatches() {
     final token = _config.footballDataToken;
     return _apiClient.get<List<MatchModel>>(
-      _manUtdMatchesPath,
+      ApiEndpoints.manUtdMatches,
       authenticated: false,
       headers: token.isNotEmpty ? {'X-Auth-Token': token} : null,
       parser: (json) {

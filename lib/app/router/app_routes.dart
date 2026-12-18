@@ -1,0 +1,11 @@
+/// Centralized route names and paths for the entire app.
+/// Never hardcode route strings inside pages or widgets.
+class AppRoutes {
+  const AppRoutes._();
+
+  static const String homePath = '/';
+  static const String homeName = 'home';
+
+  static const String matchDetailPath = '/matches/:id';
+  static const String matchDetailName = 'match_detail';
+}

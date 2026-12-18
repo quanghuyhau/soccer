@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/router/app_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/ui/effect_listener.dart';
 import '../../../../core/ui/ui_error.dart';
+import '../../../../core/ui/widgets/empty_view.dart';
 import '../../../../core/ui/widgets/error_view.dart';
+import '../../../../core/ui/widgets/loading_view.dart';
 import '../../../player_stats/presentation/cubit/player_stats_cubit.dart';
 import '../../../player_stats/presentation/widgets/player_stats_tab.dart';
 import '../../domain/entities/match_entity.dart';
@@ -84,9 +87,7 @@ class _ScheduleTab extends StatelessWidget {
     return BlocBuilder<MatchListCubit, MatchListState>(
       builder: (context, state) {
         return switch (state) {
-          MatchListInitial() || MatchListLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+          MatchListInitial() || MatchListLoading() => const LoadingView(),
           MatchListError(:final error) => ErrorView(
               message: error.toMessage(context),
               onRetry: () => context.read<MatchListCubit>().loadMatches(),
@@ -124,14 +125,20 @@ class _MatchTabList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (matches.isEmpty) {
-      return Center(child: Text(emptyText));
+      return EmptyView(message: emptyText);
     }
 
     return RefreshIndicator(
       onRefresh: () => context.read<MatchListCubit>().loadMatches(),
       child: ListView.builder(
         itemCount: matches.length,
-        itemBuilder: (context, index) => MatchCard(match: matches[index]),
+        itemBuilder: (context, index) {
+          final match = matches[index];
+          return MatchCard(
+            match: match,
+            onTap: () => AppNavigator.toMatchDetail(context, match),
+          );
+        },
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/common/app_result.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
 import '../models/player_stat_model.dart';
 
 abstract interface class PlayerStatsRemoteDataSource {
@@ -21,7 +22,7 @@ class PlayerStatsRemoteDataSourceImpl implements PlayerStatsRemoteDataSource {
   @override
   Future<AppResult<List<PlayerStatModel>>> getManUtdPlayerStats() {
     return _fplApiClient.get<List<PlayerStatModel>>(
-      'bootstrap-static/',
+      ApiEndpoints.fplBootstrapStatic,
       authenticated: false,
       parser: (json) {
         if (json is! Map<String, dynamic>) return const [];
