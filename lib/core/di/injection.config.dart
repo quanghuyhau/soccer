@@ -18,7 +18,16 @@ import 'package:soccer/core/common/global_error_bus.dart' as _i232;
 import 'package:soccer/core/di/injection.dart' as _i400;
 import 'package:soccer/core/domain/data_resetter.dart' as _i334;
 import 'package:soccer/core/network/api_client.dart' as _i75;
+import 'package:soccer/core/realtime/realtime_client.dart' as _i20;
 import 'package:soccer/core/security/secure_preference_store.dart' as _i269;
+import 'package:soccer/features/live_ticker/data/datasources/binance_ticker_remote_datasource.dart'
+    as _i437;
+import 'package:soccer/features/live_ticker/data/repositories/live_ticker_repository_impl.dart'
+    as _i839;
+import 'package:soccer/features/live_ticker/domain/repositories/live_ticker_repository.dart'
+    as _i880;
+import 'package:soccer/features/live_ticker/presentation/cubit/live_ticker_cubit.dart'
+    as _i159;
 import 'package:soccer/features/match_schedule/data/datasources/match_remote_datasource.dart'
     as _i634;
 import 'package:soccer/features/match_schedule/data/repositories/match_repository_impl.dart'
@@ -56,14 +65,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(
       () => registerModule.dio(gh<_i198.AppConfig>()),
     );
+    gh.lazySingleton<_i20.RealtimeClient>(
+      () => registerModule.realtimeClient(gh<_i198.AppConfig>()),
+    );
+    gh.lazySingleton<_i437.BinanceTickerRemoteDataSource>(
+      () => _i437.BinanceTickerRemoteDataSourceImpl(gh<_i20.RealtimeClient>()),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i269.SecurePreferenceStore>(
       () =>
           _i269.FlutterSecurePreferenceStore(gh<_i558.FlutterSecureStorage>()),
-    );
-    gh.lazySingleton<_i334.AppDataResetCoordinator>(
-      () => registerModule.dataResetCoordinator(
-        gh<_i269.SecurePreferenceStore>(),
-      ),
     );
     gh.lazySingleton<_i75.ApiClient>(
       () => registerModule.apiClient(
@@ -79,6 +90,18 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'fplApiClient',
     );
+    gh.lazySingleton<_i880.LiveTickerRepository>(
+      () => _i839.LiveTickerRepositoryImpl(
+        gh<_i437.BinanceTickerRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i334.AppDataResetCoordinator>(
+      () => registerModule.dataResetCoordinator(
+        gh<_i269.SecurePreferenceStore>(),
+        gh<_i880.LiveTickerRepository>(),
+        gh<_i20.RealtimeClient>(),
+      ),
+    );
     gh.lazySingleton<_i634.MatchRemoteDataSource>(
       () => _i634.MatchRemoteDataSourceImpl(
         gh<_i75.ApiClient>(),
@@ -92,6 +115,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i629.MatchRepository>(
       () => _i38.MatchRepositoryImpl(gh<_i634.MatchRemoteDataSource>()),
+    );
+    gh.factory<_i159.LiveTickerCubit>(
+      () => _i159.LiveTickerCubit(gh<_i880.LiveTickerRepository>()),
     );
     gh.lazySingleton<_i528.GetMatchesUseCase>(
       () => _i528.GetMatchesUseCase(gh<_i629.MatchRepository>()),

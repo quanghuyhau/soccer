@@ -4,10 +4,12 @@ import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../app/config/app_config.dart';
+import '../../features/live_ticker/domain/repositories/live_ticker_repository.dart';
 import '../common/global_error_bus.dart';
 import '../domain/data_resetter.dart';
 import '../network/api_client.dart';
 import '../network/recorder/http_traffic_recorder.dart';
+import '../realtime/realtime_client.dart';
 import '../security/secure_preference_store.dart';
 import 'injection.config.dart';
 
@@ -85,10 +87,19 @@ abstract class RegisterModule {
       );
 
   @lazySingleton
+  RealtimeClient realtimeClient(AppConfig config) => SocketRealtimeClient(
+        connectTimeout: config.connectTimeout,
+      );
+
+  @lazySingleton
   AppDataResetCoordinator dataResetCoordinator(
     SecurePreferenceStore securePreferenceStore,
+    LiveTickerRepository liveTickerRepository,
+    RealtimeClient realtimeClient,
   ) =>
       AppDataResetCoordinator([
         securePreferenceStore,
+        liveTickerRepository,
+        realtimeClient,
       ]);
 }

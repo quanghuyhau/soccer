@@ -57,6 +57,13 @@ class _MatchListView extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Manchester United'),
+          actions: [
+            IconButton(
+              tooltip: 'Bảng giá WebSocket',
+              icon: const Icon(Icons.candlestick_chart_outlined),
+              onPressed: () => AppNavigator.toLiveTicker(context),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Lịch thi đấu'),

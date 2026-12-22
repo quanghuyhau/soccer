@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/live_ticker/presentation/pages/live_ticker_page.dart';
 import '../../features/match_schedule/domain/entities/match_entity.dart';
 import '../../features/match_schedule/presentation/pages/match_detail_page.dart';
 import '../../features/match_schedule/presentation/pages/match_list_page.dart';
@@ -32,6 +33,11 @@ class AppRouter {
           return MatchDetailPage(matchId: matchId, match: match);
         },
       ),
+      GoRoute(
+        path: AppRoutes.liveTickerPath,
+        name: AppRoutes.liveTickerName,
+        builder: (context, state) => const LiveTickerPage(),
+      ),
     ],
   );
 }
@@ -50,6 +56,10 @@ class AppNavigator {
       pathParameters: {'id': match.id},
       extra: match,
     );
+  }
+
+  static Future<void> toLiveTicker(BuildContext context) {
+    return context.pushNamed(AppRoutes.liveTickerName);
   }
 
   static void pop<T>(BuildContext context, [T? result]) {

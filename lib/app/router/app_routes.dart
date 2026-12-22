@@ -8,4 +8,7 @@ class AppRoutes {
 
   static const String matchDetailPath = '/matches/:id';
   static const String matchDetailName = 'match_detail';
+
+  static const String liveTickerPath = '/live-ticker';
+  static const String liveTickerName = 'live_ticker';
 }
