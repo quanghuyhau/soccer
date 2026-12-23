@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/live_gold_sliver/presentation/screen/gold_silver_screen.dart';
 import '../../features/live_ticker/presentation/pages/live_ticker_page.dart';
 import '../../features/match_schedule/domain/entities/match_entity.dart';
 import '../../features/match_schedule/presentation/pages/match_detail_page.dart';
@@ -38,6 +39,11 @@ class AppRouter {
         name: AppRoutes.liveTickerName,
         builder: (context, state) => const LiveTickerPage(),
       ),
+      GoRoute(
+        path: AppRoutes.goldSilverPath,
+        name: AppRoutes.goldSilverName,
+        builder: (context, state) => const GoldSilverScreen(),
+      ),
     ],
   );
 }
@@ -62,9 +68,15 @@ class AppNavigator {
     return context.pushNamed(AppRoutes.liveTickerName);
   }
 
+  static Future<void> toGoldSilver(BuildContext context) {
+    return context.pushNamed(AppRoutes.goldSilverName);
+  }
+
   static void pop<T>(BuildContext context, [T? result]) {
     if (context.canPop()) {
       context.pop(result);
     }
   }
+
+
 }

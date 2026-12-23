@@ -20,6 +20,14 @@ import 'package:soccer/core/domain/data_resetter.dart' as _i334;
 import 'package:soccer/core/network/api_client.dart' as _i75;
 import 'package:soccer/core/realtime/realtime_client.dart' as _i20;
 import 'package:soccer/core/security/secure_preference_store.dart' as _i269;
+import 'package:soccer/features/live_gold_sliver/data/datasources/gold_silver_remote_datasource.dart'
+    as _i680;
+import 'package:soccer/features/live_gold_sliver/data/repositories/gold_silver_repository_impl.dart'
+    as _i261;
+import 'package:soccer/features/live_gold_sliver/domain/repositories/gold_silver_repository.dart'
+    as _i140;
+import 'package:soccer/features/live_gold_sliver/presentation/cubit/gold_silver_cubit.dart'
+    as _i148;
 import 'package:soccer/features/live_ticker/data/datasources/binance_ticker_remote_datasource.dart'
     as _i437;
 import 'package:soccer/features/live_ticker/data/repositories/live_ticker_repository_impl.dart'
@@ -68,6 +76,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i20.RealtimeClient>(
       () => registerModule.realtimeClient(gh<_i198.AppConfig>()),
     );
+    gh.lazySingleton<_i680.GoldSilverRemoteDataSource>(
+      () => _i680.GoldSilverRemoteDataSourceImpl(gh<_i20.RealtimeClient>()),
+      dispose: (i) => i.dispose(),
+    );
     gh.lazySingleton<_i437.BinanceTickerRemoteDataSource>(
       () => _i437.BinanceTickerRemoteDataSourceImpl(gh<_i20.RealtimeClient>()),
       dispose: (i) => i.dispose(),
@@ -108,6 +120,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i198.AppConfig>(),
       ),
     );
+    gh.lazySingleton<_i140.GoldSilverRepository>(
+      () => _i261.GoldSilverRepositoryImpl(
+        gh<_i680.GoldSilverRemoteDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i732.PlayerStatsRemoteDataSource>(
       () => _i732.PlayerStatsRemoteDataSourceImpl(
         gh<_i75.ApiClient>(instanceName: 'fplApiClient'),
@@ -115,6 +132,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i629.MatchRepository>(
       () => _i38.MatchRepositoryImpl(gh<_i634.MatchRemoteDataSource>()),
+    );
+    gh.factory<_i148.GoldSilverCubit>(
+      () => _i148.GoldSilverCubit(gh<_i140.GoldSilverRepository>()),
     );
     gh.factory<_i159.LiveTickerCubit>(
       () => _i159.LiveTickerCubit(gh<_i880.LiveTickerRepository>()),

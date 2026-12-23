@@ -11,4 +11,8 @@ class AppRoutes {
 
   static const String liveTickerPath = '/live-ticker';
   static const String liveTickerName = 'live_ticker';
+
+
+  static const String goldSilverPath = '/gold-silver';
+  static const String goldSilverName = 'gold_silver';
 }

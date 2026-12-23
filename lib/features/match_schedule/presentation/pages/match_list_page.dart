@@ -63,6 +63,11 @@ class _MatchListView extends StatelessWidget {
               icon: const Icon(Icons.candlestick_chart_outlined),
               onPressed: () => AppNavigator.toLiveTicker(context),
             ),
+            IconButton(
+              tooltip: 'Bảng giá Vàng & Bạc',
+              icon: const Icon(Icons.monetization_on_outlined),
+              onPressed: () => AppNavigator.toGoldSilver(context),
+            ),
           ],
           bottom: const TabBar(
             tabs: [
