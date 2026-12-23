@@ -84,10 +84,8 @@ class SocketRealtimeClient implements RealtimeClient {
   final Duration maxReconnectDelay; // Thời gian chờ nối lại tối đa (30s)
 
   // Broadcast stream cho phép nhiều nơi cùng lắng nghe (DataSource, Log, UI...).
-  final StreamController<String> _messageController =
-      StreamController<String>.broadcast();
-  final StreamController<RealtimeConnectionState> _stateController =
-      StreamController<RealtimeConnectionState>.broadcast();
+  final StreamController<String> _messageController = StreamController<String>.broadcast();
+  final StreamController<RealtimeConnectionState> _stateController = StreamController<RealtimeConnectionState>.broadcast();
 
   RealtimeSocket? _socket;
   StreamSubscription<dynamic>? _socketSubscription;
