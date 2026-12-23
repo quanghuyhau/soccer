@@ -1,38 +1,6 @@
-import 'package:injectable/injectable.dart';
-
-import '../../../../app/config/app_config.dart';
 import '../../../../core/common/app_result.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/api_endpoints.dart';
 import '../models/match_model.dart';
 
 abstract interface class MatchRemoteDataSource {
   Future<AppResult<List<MatchModel>>> getMatches();
-}
-
-@LazySingleton(as: MatchRemoteDataSource)
-class MatchRemoteDataSourceImpl implements MatchRemoteDataSource {
-  const MatchRemoteDataSourceImpl(this._apiClient, this._config);
-
-  final ApiClient _apiClient;
-  final AppConfig _config;
-
-  @override
-  Future<AppResult<List<MatchModel>>> getMatches() {
-    final token = _config.footballDataToken;
-    return _apiClient.get<List<MatchModel>>(
-      ApiEndpoints.manUtdMatches,
-      authenticated: false,
-      headers: token.isNotEmpty ? {'X-Auth-Token': token} : null,
-      parser: (json) {
-        if (json is! Map<String, dynamic>) return const [];
-        final matches = json['matches'];
-        if (matches is! List) return const [];
-        return matches
-            .whereType<Map<String, dynamic>>()
-            .map(MatchModel.fromJson)
-            .toList(growable: false);
-      },
-    );
-  }
 }

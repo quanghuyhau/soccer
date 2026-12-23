@@ -4,7 +4,7 @@ import 'app/app.dart';
 import 'app/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/logging/app_log.dart';
-import 'core/logging/log_sink.dart';
+import 'core/logging/console_log_sink.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

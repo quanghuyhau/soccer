@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soccer/core/realtime/realtime_client.dart';
 import 'package:soccer/core/realtime/realtime_connection_state.dart';
+import 'package:soccer/core/realtime/realtime_socket.dart';
+import 'package:soccer/core/realtime/socket_realtime_client.dart';
 
 class _FakeRealtimeSocket implements RealtimeSocket {
   final StreamController<dynamic> incoming = StreamController<dynamic>();
